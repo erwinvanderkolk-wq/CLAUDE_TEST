@@ -1,0 +1,21 @@
+{
+ "name": "Pingpong toernooi",
+ "short_name": "Pingpong",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#002d5f",
+ "theme_color": "#002d5f",
+ "icons": [
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-1024.png",
+   "sizes": "1024x1024",
+   "type": "image/png"
+  }
+ ]
+}
