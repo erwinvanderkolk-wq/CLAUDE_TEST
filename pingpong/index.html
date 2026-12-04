@@ -58,7 +58,12 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--or);outline-off
 .step{display:flex;align-items:center;gap:14px}
 .step button{width:58px;height:58px;background:var(--soft);border:1px solid var(--line);font-size:28px;font-weight:600;color:var(--navy2)}
 .step .num{font-size:56px;min-width:80px;text-align:center;color:var(--or)}
-.seg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:grid;grid-template-columns:1fr;gap:8px}
+.seg button:disabled{opacity:.45;cursor:default}
+.gsel{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.gsel button{background:var(--soft);border:2px solid var(--line);padding:0 16px;font-weight:600;font-size:14px}
+.gsel button[aria-pressed=true]{border-color:var(--or);background:light-dark(#fdf3e7,#2a2010)}
+.plan{font-size:13px;color:var(--mut);margin-top:8px}
 .seg button{background:var(--soft);border:2px solid var(--line);padding:12px;text-align:left;line-height:1.3}
 .seg button b{display:block;font-size:15px}.seg button span{font-size:13px;color:var(--mut)}
 .seg button[aria-pressed=true]{border-color:var(--or);background:light-dark(#fdf3e7,#2a2010)}
@@ -78,6 +83,18 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--or);outline-off
 .next .go{margin-top:0}
 .champ{background:var(--facet),linear-gradient(135deg,var(--orl),var(--or) 45%,var(--ord));color:#fff;border-radius:20px;padding:24px;margin-top:16px;text-align:center;box-shadow:0 10px 24px rgba(180,77,0,.3)}
 .champ .num{font-size:clamp(36px,10vw,56px);margin-top:4px;overflow-wrap:anywhere}
+.phase{display:flex;gap:6px;margin-top:16px;flex-wrap:wrap}
+.phase span{font-size:12px;font-weight:600;padding:6px 12px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--mut)}
+.phase span.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.phase span.ok{color:var(--win);border-color:currentColor}
+.grp h2{display:flex;justify-content:space-between;align-items:baseline}.grp h2 small{font:600 12px Montserrat;color:var(--mut)}
+.grp table{margin-bottom:12px}.grp tr.q td:first-child{box-shadow:inset 3px 0 var(--or)}
+.grp tbody tr:first-child td{background:none}.grp tr.q td{background:light-dark(#fdf3e7,#2a2010)!important}
+details.old{margin-top:16px}details.old summary{cursor:pointer;font-weight:600;color:var(--mut);padding:10px 0;min-height:44px}
+.potcard{background:var(--facet),radial-gradient(circle at 50% 0,#ffcf8a,var(--or) 45%,var(--ord));color:#fff;border-radius:20px;padding:22px 20px 20px;margin-top:16px;text-align:center;box-shadow:0 14px 30px rgba(180,77,0,.35)}
+.potcard .pt{font-weight:800;font-size:clamp(34px,11vw,54px);line-height:.95;letter-spacing:-.02em;text-shadow:0 4px 0 rgba(0,0,0,.18)}
+.potcard .who{font-weight:800;font-size:20px;margin:10px 0 16px}
+.potcard .go{background:#002d5f;box-shadow:none}
 .round h3{font:600 13px Montserrat;color:var(--mut);margin:18px 0 8px}
 .round h3:first-of-type{margin-top:4px}
 .m{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;background:var(--soft);border:1px solid var(--line);padding:12px 14px;margin-bottom:8px;text-align:left}
@@ -137,6 +154,21 @@ td.ptn{font-weight:800;font-size:18px;color:var(--or)}
 @keyframes rise{from{transform:translateY(70px) rotate(-14deg) scale(.3);opacity:0}60%{opacity:1}to{transform:none;opacity:1}}
 @keyframes glow{from{text-shadow:0 0 0 rgba(241,182,102,0)}to{text-shadow:0 0 28px rgba(241,182,102,.85)}}
 @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.pot{position:fixed;inset:0;z-index:24;display:grid;place-items:center;text-align:center;color:#fff;padding:24px;background:radial-gradient(circle at 50% 40%,#0b4a8f,#002d5f 50%,#000c1e);overflow:hidden}
+.pot[hidden]{display:none}
+.pot::before{content:"";position:absolute;inset:-50%;background:repeating-conic-gradient(from 0deg,rgba(241,182,102,.13) 0 10deg,transparent 10deg 20deg);animation:spin 18s linear infinite}
+.pot>div{position:relative}
+.pot .kop{font-weight:800;font-size:clamp(54px,19vw,120px);line-height:.88;letter-spacing:-.03em;color:var(--orl);text-shadow:0 6px 0 var(--ord),0 0 40px rgba(241,182,102,.55)}
+.pot .kop span{display:block}
+.pot.go .kop span{animation:slam .55s cubic-bezier(.2,1.7,.4,1) both}
+.pot.go .kop span:nth-child(2){animation-delay:.35s}.pot.go .kop span:nth-child(3){animation-delay:.7s}
+.pot .vs{font-weight:800;font-size:clamp(22px,7vw,34px);margin:26px 0 6px}
+.pot .vs i{font-style:normal;color:var(--orl);padding:0 10px}
+.pot.go .vs,.pot.go button,.pot.go .lead{animation:fade .5s ease both 1.3s}
+.pot .lead{opacity:.8;font-size:14px;font-weight:600}
+.pot button{margin-top:26px;background:var(--facet),linear-gradient(135deg,var(--orl),var(--or) 45%,var(--ord));color:#fff;font-weight:800;font-size:18px;min-height:58px;padding:0 28px}
+@keyframes slam{from{transform:scale(3);opacity:0}70%{opacity:1}to{transform:none;opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
 @keyframes pop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
 .champ .sub{opacity:.95;margin-top:6px;font-weight:600;font-size:14px}
 .dlg{position:fixed;inset:0;z-index:30;background:rgba(0,20,45,.55);display:grid;place-items:center;padding:20px}
@@ -159,6 +191,12 @@ td.ptn{font-weight:800;font-size:18px;color:var(--or)}
   <div class="sub" id="celSub"></div>
   <div class="row"><button id="celView">Bekijk uitslag</button><button class="alt" id="celNew">Nieuw toernooi</button></div>
   <img class="logo" src="logo.png" alt="">
+</div></section>
+<section class="pot" id="pot" hidden aria-live="assertive"><div>
+  <div class="kop"><span>POT</span><span>DER</span><span>POTTEN</span></div>
+  <div class="vs" id="potVs"></div>
+  <div class="lead">Wie wint, wint alles</div>
+  <button id="potGo">Start de Pot der Potten</button>
 </div></section>
 <div class="dlg" id="dlg" hidden><div><p id="dlgTxt"></p><div class="row"><button id="dlgNo">Annuleren</button><button class="danger" id="dlgYes">Ja</button></div></div></div>
 
@@ -208,9 +246,39 @@ function resolveKO(){
   const R=S.rounds;
   for(let r=1;r<R.length;r++)R[r].forEach((m,i)=>{m.a=winner(R[r-1][2*i]);m.b=winner(R[r-1][2*i+1]);if(m.a==null||m.b==null){if(m.done){delete m.done;delete m.sa;delete m.sb}}});
 }
-function roundName(r,total){const left=total-r;return left===1?'Finale':left===2?'Halve finale':left===3?'Kwartfinale':'Ronde '+(r+1)}
+function roundName(r,total){const left=total-r;return left===1?'Pot der Potten':left===2?'Halve finale':left===3?'Kwartfinale':left===4?'Achtste finale':'Ronde '+(r+1)}
+const isFinal=ref=>ref[0]==='ko'&&ref[1]===S.rounds.length-1;
 
 /* ---------- iedereen tegen iedereen ---------- */
+/* toernooi: groepsfase, top 2 door naar de knock-out */
+const groupOpts=n=>[2,4,8].filter(g=>n>=g*3);
+function defGroups(n){const o=groupOpts(n);return n>=24?8:n>=12&&o.includes(4)?4:o[0]}
+function buildWK(n,g){
+  const order=shuffle([...Array(n).keys()]),groups=Array.from({length:g},()=>[]);
+  order.forEach((p,k)=>{const row=Math.floor(k/g),col=k%g;groups[row%2?g-1-col:col].push(p)}); // slangverdeling
+  const ms=[];
+  groups.forEach((ids,gi)=>buildRR(ids.length).forEach(m=>ms.push({a:ids[m.a],b:ids[m.b],r:m.r,g:gi})));
+  ms.sort((x,y)=>x.r-y.r||x.g-y.g);
+  S.groups=groups;S.matches=ms;S.rounds=null;S.lot=shuffle([...Array(n).keys()]);
+}
+const GL=i=>String.fromCharCode(65+i);
+function table(ids,filter){
+  const t=ids.map(i=>({i,p:S.players[i],g:0,w:0,gl:0,v:0,d:0,pf:0,pt:0}));const by=Object.fromEntries(t.map(r=>[r.i,r]));
+  S.matches.forEach(m=>{if(!m.done||m.dec||!filter(m))return;const A=by[m.a],B=by[m.b];if(!A||!B)return;A.g++;B.g++;A.d+=m.sa-m.sb;B.d+=m.sb-m.sa;A.pf+=m.sa;B.pf+=m.sb;
+    if(m.sa===m.sb){A.gl++;B.gl++;A.pt++;B.pt++}else if(m.sa>m.sb){A.w++;B.v++;A.pt+=3}else{B.w++;A.v++;B.pt+=3}});
+  const lot=S.lot||[];
+  t.sort((x,y)=>y.pt-x.pt||y.d-x.d||y.pf-x.pf||lot.indexOf(x.i)-lot.indexOf(y.i));
+  for(let k=0;k<t.length-1;k++){const same=t.filter(r=>r.pt===t[k].pt);if(same.length===2&&t[k+1].pt===t[k].pt&&h2h(t[k].i,t[k+1].i)===t[k+1].i){[t[k],t[k+1]]=[t[k+1],t[k]];k++}}
+  return t;
+}
+const groupTable=gi=>table(S.groups[gi],m=>m.g===gi);
+function buildKOfromGroups(){
+  const q=S.groups.map((_,gi)=>groupTable(gi).slice(0,2).map(r=>r.i)),top=[],bot=[];
+  for(let k=0;k<S.groups.length;k+=2){top.push({a:q[k][0],b:q[k+1][1]});bot.push({a:q[k+1][0],b:q[k][1]})}
+  const r1=top.concat(bot),rounds=[r1];
+  for(let m=r1.length/2;m>=1;m/=2)rounds.push(Array.from({length:m},()=>({})));
+  S.rounds=rounds;resolveKO();
+}
 function buildRR(n){
   const ids=[...Array(n).keys()];if(n%2)ids.push(-1);
   const m=ids.length,out=[];let arr=ids.slice();
@@ -246,7 +314,7 @@ function champRR(){
   S.matches.push({a:best[0].i,b:best[1].i,dec:true});save();
   return null;
 }
-const champion=()=>S.mode==='ko'?winner(S.rounds[S.rounds.length-1][0]):champRR();
+const champion=()=>S.mode==='rr'?champRR():S.rounds?winner(S.rounds[S.rounds.length-1][0]):null;
 
 /* ---------- schermen ---------- */
 function render(){
@@ -254,8 +322,15 @@ function render(){
   $('resetBtn').hidden=setup;$('backBtn').hidden=setup;
   setup?renderSetup():renderTour();
 }
+function wkPlan(n){
+  const opts=groupOpts(n);if(!opts.includes(S.g))S.g=defGroups(n);const g=S.g;
+  const sz=[Math.floor(n/g),Math.ceil(n/g)],gm=Array.from({length:g},(_,i)=>{const k=Math.floor(n/g)+(i<n%g?1:0);return k*(k-1)/2}).reduce((a,b)=>a+b,0);
+  const ko=g*2,first=ko===4?'halve finale':ko===8?'kwartfinale':'achtste finale';
+  return `<div class="gsel">${opts.map(o=>`<button data-g="${o}" aria-pressed="${o===g}">${o} groepen</button>`).join('')}</div>
+  <p class="plan">Groepen van ${sz[0]===sz[1]?sz[0]:sz.join('–')} spelers. De nummers 1 en 2 van elke groep gaan door naar de ${first}. ${gm+ko-1} wedstrijden in totaal.</p>`;
+}
 function renderSetup(){
-  const n=S.n;
+  const n=S.n;if(S.mode==='wk'&&n<6)S.mode='ko';
   while(S.names.length<n)S.names.push('');
   const busy=S.phase==='play';
   $('app').innerHTML=`${busy?`<div class="resume"><span>Er loopt nog een toernooi</span><button id="resume">Verder spelen</button></div>`:''}
@@ -267,16 +342,18 @@ function renderSetup(){
     <div class="seg">
       <button data-mode="ko" aria-pressed="${S.mode==='ko'}"><b>Knock-out</b><span>Verliezer ligt eruit. Snel, ${Math.max(1,n-1)} wedstrijden</span></button>
       <button data-mode="rr" aria-pressed="${S.mode==='rr'}"><b>Iedereen tegen iedereen</b><span>Met puntenstand, ${n*(n-1)/2} wedstrijden</span></button>
-    </div>
+      <button data-mode="wk" aria-pressed="${S.mode==='wk'}" ${n<6?'disabled':''}><b>Toernooi</b><span>${n<6?'Vanaf 6 spelers':'Groepsfase, dan knock-out tot de Pot der Potten'}</span></button>
+    </div>${S.mode==='wk'&&n>=6?wkPlan(n):''}
     <div class="lbl">Namen</div>
     <div class="names">${Array.from({length:n},(_,i)=>`<input id="nm${i}" data-i="${i}" placeholder="Speler ${i+1}" value="${esc(S.names[i]||'')}" autocomplete="off" enterkeyhint="next">`).join('')}</div>
     <button class="go" id="start">Start toernooi</button>
-    <p class="tip">We spelen tot 11 met 2 punten verschil. Bij 15–15 is het gelijkspel. Serveren wisselt om de 2 punten, vanaf 10–10 om en om. Bij iedereen tegen iedereen: winst 3 punten, gelijkspel 1, verlies 0. In de knock-out moet er een winnaar komen, dus daar beslist bij 15–15 het volgende punt. Er is altijd één toernooiwinnaar.</p>
+    <p class="tip">We spelen tot 11 met 2 punten verschil. Bij 15–15 is het gelijkspel. Serveren wisselt om de 2 punten, vanaf 10–10 om en om. Bij iedereen tegen iedereen: winst 3 punten, gelijkspel 1, verlies 0. In een knock-out moet er een winnaar komen, dus daar beslist bij 15–15 het volgende punt. De laatste wedstrijd is de Pot der Potten. Er is altijd één toernooiwinnaar.</p>
   </div>
   <div class="card" style="display:flex;gap:16px;align-items:center"><img src="apple-touch-icon.png" alt="" style="width:64px;height:64px;border-radius:15px;flex:none;box-shadow:0 4px 10px rgba(0,45,95,.25)"><div><h2 style="font-size:18px;margin-bottom:4px">Op je beginscherm</h2><p style="margin:0;font-size:14px;color:var(--mut)">Safari → Deel → <b>Zet op beginscherm</b>. Het toernooi blijft op dit toestel bewaard.</p></div></div>`;
   $('minus').onclick=()=>{if(S.n>2){S.n--;save();renderSetup()}};
   $('plus').onclick=()=>{if(S.n<32){S.n++;save();renderSetup()}};
   document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{S.mode=b.dataset.mode;save();renderSetup()});
+  document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{S.g=+b.dataset.g;save();renderSetup()});
   document.querySelectorAll('.names input').forEach(inp=>{
     inp.oninput=()=>{S.names[+inp.dataset.i]=inp.value;save()};
     inp.onkeydown=e=>{if(e.key==='Enter'){const nx=$('nm'+(+inp.dataset.i+1));nx?nx.focus():inp.blur()}};
@@ -285,15 +362,16 @@ function renderSetup(){
   $('start').onclick=()=>busy?ask('Het lopende toernooi stoppen en een nieuw toernooi beginnen?',startNew):startNew();
   function startNew(){
     S.peek=false;S.celebrated=false;S.players=Array.from({length:S.n},(_,i)=>(S.names[i]||'').trim()||'Speler '+(i+1));
-    if(S.mode==='ko'){S.rounds=buildKO(S.n);resolveKO()}else S.matches=shuffleRounds(buildRR(S.n));
+    if(S.mode==='ko'){S.rounds=buildKO(S.n);resolveKO()}else if(S.mode==='wk')buildWK(S.n,S.g||defGroups(S.n));else S.matches=shuffleRounds(buildRR(S.n));
     S.phase='play';save();render();window.scrollTo(0,0);
   }
 }
 function shuffleRounds(ms){const rs=shuffle([...new Set(ms.map(m=>m.r))]);return rs.flatMap(r=>shuffle(ms.filter(m=>m.r===r)))}
 
 function allMatches(){
-  if(S.mode==='rr')return S.matches.map((m,i)=>({m,ref:['rr',i]}));
-  return S.rounds.flatMap((R,r)=>R.map((m,i)=>({m,ref:['ko',r,i]})));
+  const g=S.mode==='ko'?[]:S.matches.map((m,i)=>({m,ref:['rr',i]}));
+  if(!S.rounds)return g;
+  return g.concat(S.rounds.flatMap((R,r)=>R.map((m,i)=>({m,ref:['ko',r,i]}))));
 }
 const getM=ref=>ref[0]==='rr'?S.matches[ref[1]]:S.rounds[ref[1]][ref[2]];
 const playable=m=>m.a!=null&&m.b!=null&&m.a!==-1&&m.b!==-1&&!m.done;
@@ -301,7 +379,7 @@ const playable=m=>m.a!=null&&m.b!=null&&m.a!==-1&&m.b!==-1&&!m.done;
 function matchBtn(m,ref,label){
   const w=m.done&&m.sa!==m.sb?(m.sa>m.sb?'a':'b'):null,bye=m.b===-1||m.a===-1;
   const ready=playable(m);
-  const lockNext=ref[0]==='ko'&&m.done&&ref[1]+1<S.rounds.length&&S.rounds[ref[1]+1][ref[2]>>1].done;
+  const lockNext=(ref[0]==='ko'&&m.done&&ref[1]+1<S.rounds.length&&S.rounds[ref[1]+1][ref[2]>>1].done)||(ref[0]==='rr'&&S.mode==='wk'&&!!S.rounds);
   const tag=bye?'Vrij door':m.done?(lockNext?'Gespeeld':'Wijzig'):ready?'Spelen':'Wacht';
   return `<button class="m${ready?' ready':''}" data-ref="${ref.join(',')}" ${(!ready&&!(m.done&&!lockNext))?'disabled':''} aria-label="${esc(label||'')}">
     <div><div class="p ${w==='a'?'w':w==='b'?'l':''}"><span>${esc(nm(m.a))}</span>${m.done?`<span class="sc">${m.sa}</span>`:''}</div>
@@ -318,8 +396,19 @@ function renderTour(){
     h+=`<div class="champ"><div>Winnaar van het toernooi</div><div class="num">${esc(S.players[champ])}</div><div class="sub">${esc(runnerUp(champ))}</div></div>`;
     if(!S.celebrated){S.celebrated=true;save();celebrate(champ)}
   }
+  else if(nx&&isFinal(nx.ref))h+=`<div class="potcard"><div class="pt">POT DER<br>POTTEN</div><div class="who">${esc(nm(nx.m.a))} – ${esc(nm(nx.m.b))}</div><button class="go" data-ref="${nx.ref.join(',')}">Naar het scorebord</button></div>`;
   else if(nx)h+=`<div class="next"><div>${nx.m.dec?'Beslissingswedstrijd: gelijk aan kop':`Volgende wedstrijd · ${done} van ${tot} gespeeld`}</div><div class="who">${esc(nm(nx.m.a))} – ${esc(nm(nx.m.b))}</div><button class="go" data-ref="${nx.ref.join(',')}">Naar het scorebord</button></div>`;
-  if(S.mode==='rr'){
+  if(S.mode==='wk'){
+    const gDone=!S.matches.some(m=>!m.done),last=S.rounds?S.rounds.length:0;
+    const steps=['Groepsfase',...(S.rounds?S.rounds.map((_,r)=>roundName(r,last)):[])];
+    const curStep=champ!=null?steps.length-1:!gDone?0:S.rounds?1+S.rounds.findIndex(R=>R.some(m=>playable(m)||m.a==null||m.b==null)):0;
+    h=`<div class="phase">${steps.map((t,k)=>`<span class="${k===curStep||(champ!=null&&k===steps.length-1)?'on':k<curStep||champ!=null?'ok':''}">${esc(t)}</span>`).join('')}</div>`+h;
+    const ko=S.rounds?`<div class="card">${S.rounds.map((R,r)=>`<div class="round"><h3>${roundName(r,last)}</h3>${R.map((m,i)=>matchBtn(m,['ko',r,i])).join('')}</div>`).join('')}</div>`:'';
+    const groups=S.groups.map((ids,gi)=>`<div class="card grp round"><h2>Groep ${GL(gi)}<small>top 2 door</small></h2>
+      <table><thead><tr><th>#</th><th>Speler</th><th>Gesp.</th><th>Saldo</th><th>Ptn</th></tr></thead><tbody>${groupTable(gi).map((r,k)=>`<tr class="${k<2?'q':''}"><td>${k+1}</td><td>${esc(r.p)}</td><td>${r.g}</td><td>${r.d>0?'+':''}${r.d}</td><td class="ptn">${r.pt}</td></tr>`).join('')}</tbody></table>
+      ${S.matches.map((m,i)=>m.g===gi?matchBtn(m,['rr',i]):'').join('')}</div>`).join('');
+    h+=S.rounds?ko+`<details class="old"><summary>Uitslagen groepsfase</summary>${groups}</details>`:groups+`<p class="tip">Na de laatste groepswedstrijd wordt de knock-out vanzelf ingedeeld: de winnaar van de ene groep speelt tegen de nummer 2 van de andere groep.</p>`;
+  }else if(S.mode==='rr'){
     h+=`<div class="card"><h2>Stand</h2><table><thead><tr><th>#</th><th>Speler</th><th>Gesp.</th><th>W</th><th>G</th><th>V</th><th>Saldo</th><th>Ptn</th></tr></thead><tbody>${standings().map((r,k)=>`<tr><td>${k+1}</td><td>${esc(r.p)}</td><td>${r.g}</td><td>${r.w}</td><td>${r.gl}</td><td>${r.v}</td><td>${r.d>0?'+':''}${r.d}</td><td class="ptn">${r.pt}</td></tr>`).join('')}</tbody></table><p class="tip">Winst 3 punten, gelijkspel 1, verlies 0. Bij gelijke punten beslist het onderlinge resultaat, dan het saldo, en anders een beslissingswedstrijd.</p></div>`;
     h+=`<div class="card round"><h2>Wedstrijden</h2>${S.matches.map((m,i)=>(m.dec?'<h3>Beslissingswedstrijd</h3>':'')+matchBtn(m,['rr',i])).join('')}</div>`;
   }else{
@@ -333,8 +422,10 @@ function renderTour(){
 function openBoard(ref){
   const m=getM(ref);
   cur={ref,a:m.a,b:m.b,sa:0,sb:0,hist:[],swap:false,mw:ref[0]==='ko'||!!m.dec};
+  if(isFinal(ref)){$('potVs').innerHTML=`${esc(nm(m.a))}<i>vs</i>${esc(nm(m.b))}`;const p=$('pot');p.hidden=false;p.classList.remove('go');void p.offsetWidth;p.classList.add('go')}
   showBoard();
 }
+$('potGo').onclick=()=>{$('pot').hidden=true};
 function showBoard(){S.live=cur;save();$('board').hidden=false;document.body.style.overflow='hidden';drawBoard();awake()}
 // scherm aan houden tijdens een wedstrijd (waar de iPhone dat toestaat)
 let lock=null;
@@ -349,7 +440,7 @@ function drawBoard(){
   const order=c.swap?['b','a']:['a','b'];
   $('halves').innerHTML=order.map(side).join('');
   const deuce=c.sa>=10&&c.sb>=10&&!over;
-  $('bInfo').textContent=draw?'15–15: gelijkspel':won?'Wedstrijd voorbij':(c.mw&&c.sa===15&&c.sb===15)?'15–15: beslissend punt':deuce?'Verlenging: 2 punten verschil, om en om serveren':'Tik op een helft voor een punt';
+  $('bInfo').textContent=isFinal(c.ref)&&!over&&!(c.sa>=10&&c.sb>=10)?'Pot der Potten':draw?'15–15: gelijkspel':won?'Wedstrijd voorbij':(c.mw&&c.sa===15&&c.sb===15)?'15–15: beslissend punt':deuce?'Verlenging: 2 punten verschil, om en om serveren':'Tik op een helft voor een punt';
   $('bSave').hidden=!over;$('bSave').textContent=draw?'Gelijkspel opslaan':'Uitslag opslaan';
   $('halves').querySelectorAll('.half').forEach(h=>h.onclick=()=>{
     if(isOver(c.sa,c.sb,c.mw))return;
@@ -364,14 +455,15 @@ $('bSwap').onclick=()=>{cur.swap=!cur.swap;drawBoard()};
 $('bClose').onclick=()=>{if(cur.sa+cur.sb>0&&!isOver(cur.sa,cur.sb,cur.mw))ask('Stoppen? De stand van deze wedstrijd gaat verloren.',closeBoard);else closeBoard()};
 $('bSave').onclick=()=>{
   const m=getM(cur.ref);m.sa=cur.sa;m.sb=cur.sb;m.done=true;S.celebrated=false;
-  if(S.mode==='ko')resolveKO();
+  if(cur.ref[0]==='ko')resolveKO();
+  else if(S.mode==='wk'){if(!S.matches.some(x=>!x.done))buildKOfromGroups()}
   else if(!m.dec){const i=S.matches.findIndex(x=>x.dec&&!x.done);if(i>=0)S.matches.splice(i,1)} // stand gewijzigd: opnieuw bepalen
   save();closeBoard();render();window.scrollTo(0,0);
 };
 
 /* ---------- winnaar ---------- */
 function runnerUp(c){
-  if(S.mode==='ko'){const F=S.rounds[S.rounds.length-1][0];const r=F.a===c?F.b:F.a;return r!=null&&r!==-1?'Tweede: '+S.players[r]+(F.done?` (${Math.max(F.sa,F.sb)}–${Math.min(F.sa,F.sb)} in de finale)`:''):''}
+  if(S.mode!=='rr'){const F=S.rounds[S.rounds.length-1][0];const r=F.a===c?F.b:F.a;return r!=null&&r!==-1?'Tweede: '+S.players[r]+(F.done?` (${Math.max(F.sa,F.sb)}–${Math.min(F.sa,F.sb)} in de Pot der Potten)`:''):''}
   const t=standings().filter(r=>r.i!==c);return t.length?'Tweede: '+t[0].p:'';
 }
 function celebrate(c){
