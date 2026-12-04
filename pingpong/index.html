@@ -37,7 +37,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--or);outline-off
 <body>
 <style>
 .top{background:var(--facet),linear-gradient(135deg,var(--navy2),var(--navy) 60%,#001a3a);color:#fff;border-radius:0 0 28px 28px;box-shadow:0 10px 30px rgba(0,45,95,.25)}
-.top .wrap{display:flex;align-items:center;gap:14px;padding-top:max(18px,env(safe-area-inset-top));padding-bottom:22px}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding-top:max(10px,env(safe-area-inset-top));padding-bottom:22px}
+.bar{display:flex;align-items:center;gap:8px;width:100%;min-height:44px}.bar .sp{flex:1}
+.refresh{opacity:.85}.refresh.spin svg{animation:spin .6s linear infinite}
 .bat{position:relative;width:72px;height:72px;flex:none;margin-right:6px}
 .bat img{width:72px;height:72px;border-radius:50%;display:block;box-shadow:0 0 0 3px #001a3a,0 6px 14px rgba(0,0,0,.35);position:relative;z-index:1}
 .bat::after{content:"";position:absolute;width:16px;height:30px;right:-6px;bottom:-14px;border-radius:6px;background:linear-gradient(90deg,var(--orl),var(--or),var(--ord));transform:rotate(-40deg)}
@@ -49,7 +51,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--or);outline-off
 .back[hidden]{display:none}
 .ghost{background:rgba(255,255,255,.14);color:#fff;padding:0 14px;font-weight:600;font-size:14px}
 </style>
-<header class="top"><div class="wrap"><button class="ghost back" id="backBtn" hidden aria-label="Terug naar het begin"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="bat"><img src="logo.png" alt="Van der Kolk Engineering HSB"></div><div class="t"><h1>Pingpong toernooi</h1><div class="s">Pauzecompetitie</div></div><button class="ghost" id="resetBtn" hidden>Nieuw</button></div></header>
+<header class="top"><div class="wrap"><div class="bar"><button class="ghost back" id="backBtn" hidden aria-label="Terug naar het begin"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="sp"></span><button class="ghost" id="resetBtn" hidden>Nieuw</button><button class="ghost back refresh" aria-label="Vernieuwen"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div class="bat"><img src="logo.png" alt="Van der Kolk Engineering HSB"></div><div class="t"><h1>Pingpong toernooi</h1><div class="s">Pauzecompetitie</div></div></div></header>
 
 <style>
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;margin-top:16px;box-shadow:0 2px 10px rgba(0,45,95,.05)}
@@ -189,7 +191,7 @@ td.ptn{font-weight:800;font-size:18px;color:var(--or)}
 .dlg .row .danger{background:#d93636;color:#fff;border:0}
 </style>
 <section class="board" id="board" hidden aria-label="Scorebord">
-  <div class="bhead"><button class="ghost back" id="bClose" aria-label="Terug"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="info" id="bInfo"></div><button class="ghost" id="bSwap" aria-label="Kanten wisselen">Wissel</button></div>
+  <div class="bhead"><button class="ghost back" id="bClose" aria-label="Terug"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="info" id="bInfo"></div><span style="display:flex;gap:8px"><button class="ghost back refresh" aria-label="Vernieuwen"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="ghost" id="bSwap" aria-label="Kanten wisselen">Wissel</button></span></div>
   <div class="halves" id="halves"></div>
   <div class="bfoot"><button id="bUndo">Ongedaan maken</button><button id="bClear">Score op 0</button><button class="save" id="bSave" hidden>Uitslag opslaan</button></div>
 </section>
@@ -548,6 +550,9 @@ function confetti(cv){
 }
 $('celView').onclick=()=>{$('cel').hidden=true};
 $('celNew').onclick=()=>{$('cel').hidden=true;S={phase:'setup',n:S.n,mode:S.mode,names:S.names};save();render();window.scrollTo(0,0)};
+
+/* ---------- vernieuwen: haal altijd de nieuwste versie op, stand blijft bewaard ---------- */
+document.querySelectorAll('.refresh').forEach(b=>b.onclick=()=>{b.classList.add('spin');save();location.replace(location.pathname+'?v='+Date.now())});
 
 /* ---------- bevestigen ---------- */
 let onYes=null;
