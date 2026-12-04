@@ -97,6 +97,7 @@ details.old{margin-top:16px}details.old summary{cursor:pointer;font-weight:600;c
 .potcard .go{background:#002d5f;box-shadow:none}
 .round h3{font:600 13px Montserrat;color:var(--mut);margin:18px 0 8px}
 .round h3:first-of-type{margin-top:4px}
+.free{font-size:13px;color:var(--mut);margin:4px 0 6px;padding:10px 12px;border:1px dashed var(--line);border-radius:14px}.free b{color:var(--ink)}
 .m{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;background:var(--soft);border:1px solid var(--line);padding:12px 14px;margin-bottom:8px;text-align:left}
 .m .p{display:flex;justify-content:space-between;gap:8px;font-size:15px}
 .m .p span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -225,15 +226,18 @@ function server(sa,sb){const t=sa+sb;return t<20?Math.floor(t/2)%2:t%2} // 0 = s
 /* ---------- knock-out ---------- */
 function buildKO(n){
   let size=1;while(size<n)size*=2;
-  const byes=size-n,order=shuffle([...Array(n).keys()]),r1=[];
-  let k=0;
-  for(let i=0;i<size/2;i++){
-    if(i<byes)r1.push({a:order[k++],b:-1});
-    else r1.push({a:order[k++],b:order[k++]});
+  const order=shuffle([...Array(n).keys()]);
+  let byes=size-n,real=size/2-byes,k=0;
+  const bye=()=>({a:order[k++],b:-1}),play=()=>({a:order[k++],b:order[k++]});
+  // eerlijk verdelen: een vrije speler treft in de volgende ronde zo veel mogelijk de winnaar van een echte wedstrijd
+  const pairs=[];
+  for(let i=0;i<size/4||(size===2&&i<1);i++){
+    if(size===2){pairs.push([play()]);break}
+    if(byes&&real){pairs.push([bye(),play()]);byes--;real--}
+    else if(byes>=2){pairs.push([bye(),bye()]);byes-=2}
+    else{pairs.push([play(),play()]);real-=2}
   }
-  // byes verspreiden over het schema
-  const spread=shuffle(r1);
-  const rounds=[spread];
+  const rounds=[shuffle(pairs).flat()];
   for(let m=size/4;m>=1;m/=2)rounds.push(Array.from({length:m},()=>({})));
   return rounds;
 }
@@ -246,7 +250,7 @@ function resolveKO(){
   const R=S.rounds;
   for(let r=1;r<R.length;r++)R[r].forEach((m,i)=>{m.a=winner(R[r-1][2*i]);m.b=winner(R[r-1][2*i+1]);if(m.a==null||m.b==null){if(m.done){delete m.done;delete m.sa;delete m.sb}}});
 }
-function roundName(r,total){const left=total-r;return left===1?'Pot der Potten':left===2?'Halve finale':left===3?'Kwartfinale':left===4?'Achtste finale':'Ronde '+(r+1)}
+function roundName(r,total){if(r===0&&S.rounds&&S.rounds.length>1&&S.rounds[0].some(m=>m.b===-1))return 'Voorronde';const left=total-r;return left===1?'Pot der Potten':left===2?'Halve finale':left===3?'Kwartfinale':left===4?'Achtste finale':'Ronde '+(r+1)}
 const isFinal=ref=>ref[0]==='ko'&&ref[1]===S.rounds.length-1;
 
 /* ---------- iedereen tegen iedereen ---------- */
@@ -377,14 +381,25 @@ function allMatches(){
 const getM=ref=>ref[0]==='rr'?S.matches[ref[1]]:S.rounds[ref[1]][ref[2]];
 const playable=m=>m.a!=null&&m.b!=null&&m.a!==-1&&m.b!==-1&&!m.done;
 
+function koRounds(){
+  return S.rounds.map((R,r)=>{
+    const free=R.filter(m=>m.b===-1).map(m=>esc(nm(m.a)));
+    return `<div class="round"><h3>${roundName(r,S.rounds.length)}</h3>${R.map((m,i)=>m.b===-1?'':matchBtn(m,['ko',r,i])).join('')}${free.length?`<p class="free">Vrij, direct door naar de ${roundName(1,S.rounds.length).toLowerCase().replace('pot der potten','Pot der Potten')}: <b>${free.join(', ')}</b></p>`:''}</div>`}).join('');
+}
+// nog onbekende tegenstander: zeg van welke wedstrijd de winnaar komt
+function who(p,ref,side){
+  if(p!=null||ref[0]!=='ko'||ref[1]===0)return nm(p);
+  const src=S.rounds[ref[1]-1][ref[2]*2+side];
+  return src&&src.a!=null&&src.b!=null?'Winnaar '+nm(src.a)+' / '+nm(src.b):'Nog onbekend';
+}
 function matchBtn(m,ref,label){
   const w=m.done&&m.sa!==m.sb?(m.sa>m.sb?'a':'b'):null,bye=m.b===-1||m.a===-1;
   const ready=playable(m);
   const lockNext=(ref[0]==='ko'&&m.done&&ref[1]+1<S.rounds.length&&S.rounds[ref[1]+1][ref[2]>>1].done)||(ref[0]==='rr'&&S.mode==='wk'&&!!S.rounds);
-  const tag=bye?'Vrij door':m.done?(lockNext?'Gespeeld':'Wijzig'):ready?'Spelen':'Wacht';
+  const tag=bye?'Vrij door':m.a==null&&m.b==null?'Wacht':m.done?(lockNext?'Gespeeld':'Wijzig'):ready?'Spelen':'Wacht';
   return `<button class="m${ready?' ready':''}" data-ref="${ref.join(',')}" ${(!ready&&!(m.done&&!lockNext))?'disabled':''} aria-label="${esc(label||'')}">
-    <div><div class="p ${w==='a'?'w':w==='b'?'l':''}"><span>${esc(nm(m.a))}</span>${m.done?`<span class="sc">${m.sa}</span>`:''}</div>
-    <div class="p ${w==='b'?'w':w==='a'?'l':''}"><span>${esc(nm(m.b))}</span>${m.done?`<span class="sc">${m.sb}</span>`:''}</div></div>
+    <div><div class="p ${w==='a'?'w':w==='b'?'l':''}"><span>${esc(who(m.a,ref,0))}</span>${m.done?`<span class="sc">${m.sa}</span>`:''}</div>
+    <div class="p ${w==='b'?'w':w==='a'?'l':''}"><span>${esc(who(m.b,ref,1))}</span>${m.done?`<span class="sc">${m.sb}</span>`:''}</div></div>
     <span class="tag">${tag}</span></button>`;
 }
 
@@ -404,7 +419,7 @@ function renderTour(){
     const steps=['Groepsfase',...(S.rounds?S.rounds.map((_,r)=>roundName(r,last)):[])];
     const curStep=champ!=null?steps.length-1:!gDone?0:S.rounds?1+S.rounds.findIndex(R=>R.some(m=>playable(m)||m.a==null||m.b==null)):0;
     h=`<div class="phase">${steps.map((t,k)=>`<span class="${k===curStep||(champ!=null&&k===steps.length-1)?'on':k<curStep||champ!=null?'ok':''}">${esc(t)}</span>`).join('')}</div>`+h;
-    const ko=S.rounds?`<div class="card">${S.rounds.map((R,r)=>`<div class="round"><h3>${roundName(r,last)}</h3>${R.map((m,i)=>matchBtn(m,['ko',r,i])).join('')}</div>`).join('')}</div>`:'';
+    const ko=S.rounds?`<div class="card">${koRounds()}</div>`:'';
     const groups=S.groups.map((ids,gi)=>`<div class="card grp round"><h2>Groep ${GL(gi)}<small>${(S.adv||2)===1?'winnaar door':'top 2 door'}</small></h2>
       <table><thead><tr><th>#</th><th>Speler</th><th>Gesp.</th><th>Saldo</th><th>Ptn</th></tr></thead><tbody>${groupTable(gi).map((r,k)=>`<tr class="${k<(S.adv||2)?'q':''}"><td>${k+1}</td><td>${esc(r.p)}</td><td>${r.g}</td><td>${r.d>0?'+':''}${r.d}</td><td class="ptn">${r.pt}</td></tr>`).join('')}</tbody></table>
       ${S.matches.map((m,i)=>m.g===gi?matchBtn(m,['rr',i]):'').join('')}</div>`).join('');
@@ -413,7 +428,7 @@ function renderTour(){
     h+=`<div class="card"><h2>Stand</h2><table><thead><tr><th>#</th><th>Speler</th><th>Gesp.</th><th>W</th><th>G</th><th>V</th><th>Saldo</th><th>Ptn</th></tr></thead><tbody>${standings().map((r,k)=>`<tr><td>${k+1}</td><td>${esc(r.p)}</td><td>${r.g}</td><td>${r.w}</td><td>${r.gl}</td><td>${r.v}</td><td>${r.d>0?'+':''}${r.d}</td><td class="ptn">${r.pt}</td></tr>`).join('')}</tbody></table><p class="tip">Winst 3 punten, gelijkspel 1, verlies 0. Bij gelijke punten beslist het onderlinge resultaat, dan het saldo, en anders een beslissingswedstrijd.</p></div>`;
     h+=`<div class="card round"><h2>Wedstrijden</h2>${S.matches.map((m,i)=>(m.dec?'<h3>Beslissingswedstrijd</h3>':'')+matchBtn(m,['rr',i])).join('')}</div>`;
   }else{
-    h+=`<div class="card">${S.rounds.map((R,r)=>`<div class="round"><h3>${roundName(r,S.rounds.length)}</h3>${R.map((m,i)=>matchBtn(m,['ko',r,i])).join('')}</div>`).join('')}</div>`;
+    h+=`<div class="card">${koRounds()}</div>`;
   }
   $('app').innerHTML=h;
   document.querySelectorAll('[data-ref]').forEach(b=>b.onclick=()=>openBoard(b.dataset.ref.split(',').map((v,k)=>k?+v:v)));
