@@ -170,6 +170,14 @@ td.ptn{font-weight:800;font-size:18px;color:var(--or)}
 .pot button{margin-top:26px;background:var(--facet),linear-gradient(135deg,var(--orl),var(--or) 45%,var(--ord));color:#fff;font-weight:800;font-size:18px;min-height:58px;padding:0 28px}
 @keyframes slam{from{transform:scale(3);opacity:0}70%{opacity:1}to{transform:none;opacity:1}}
 @keyframes spin{to{transform:rotate(360deg)}}
+.draw{position:fixed;inset:0;z-index:23;display:grid;place-items:center;text-align:center;color:#fff;padding:24px;background:var(--facet),linear-gradient(160deg,var(--navy2),var(--navy) 55%,#001a3a)}
+.draw[hidden]{display:none}
+.draw .lead{font-weight:600;color:var(--orl);font-size:15px}.draw .l2{display:none}
+.draw .dn{font-weight:800;font-size:clamp(34px,11vw,60px);line-height:1.05;margin:6px 0;overflow-wrap:anywhere}
+.draw .vs2{opacity:.7;font-weight:600}
+.draw.done .lead:first-child{display:none}.draw.done .l2{display:block;margin-bottom:8px}
+.draw.done .dn{color:var(--orl);animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+.redraw{width:100%;margin-top:14px;background:var(--card);border:1px solid var(--line);font-weight:600;color:var(--navy2)}
 @keyframes pop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
 .champ .sub{opacity:.95;margin-top:6px;font-weight:600;font-size:14px}
 .dlg{position:fixed;inset:0;z-index:30;background:rgba(0,20,45,.55);display:grid;place-items:center;padding:20px}
@@ -199,6 +207,11 @@ td.ptn{font-weight:800;font-size:18px;color:var(--or)}
   <div class="lead">Wie wint, wint alles</div>
   <button id="potGo">Start de Pot der Potten</button>
 </div></section>
+<section class="draw" id="draw" hidden aria-live="polite"><div>
+  <div class="lead">Loting…</div>
+  <div class="dn" id="drawA"></div><div class="vs2">tegen</div><div class="dn" id="drawB"></div>
+  <div class="lead l2">Eerste wedstrijd</div>
+</div></section>
 <div class="dlg" id="dlg" hidden><div><p id="dlgTxt"></p><div class="row"><button id="dlgNo">Annuleren</button><button class="danger" id="dlgYes">Ja</button></div></div></div>
 
 <script>
@@ -224,12 +237,13 @@ const isOver=(a,b,mw)=>isWon(a,b,mw)||isDraw(a,b,mw);
 function server(sa,sb){const t=sa+sb;return t<20?Math.floor(t/2)%2:t%2} // 0 = speler links begint met serveren
 
 /* ---------- knock-out ---------- */
+const side=m=>{if(Math.random()<.5){const t=m.a;m.a=m.b;m.b=t}return m};
 const pow2=n=>(n&(n-1))===0;
 const qualOf=n=>{let q=1;while(q*2<=n)q*=2;return q}; // grootste macht van 2 die past
 function buildQual(n){ // iedereen speelt; bij oneven aantal speelt één speler twee keer
   const o=shuffle([...Array(n).keys()]),ms=[];
-  for(let i=0;i+1<n;i+=2)ms.push({a:o[i],b:o[i+1],r:0,g:0});
-  if(n%2)ms.push({a:o[n-1],b:o[0],r:0,g:0});
+  for(let i=0;i+1<n;i+=2)ms.push(side({a:o[i],b:o[i+1],r:0,g:0}));
+  if(n%2)ms.push(side({a:o[n-1],b:o[0],r:0,g:0}));
   S.groups=[o.slice()];S.adv=qualOf(n);S.matches=ms;S.rounds=null;S.lot=shuffle([...Array(n).keys()]);
 }
 function buildKO(n){
@@ -270,7 +284,7 @@ function buildWK(n,g){
   const order=shuffle([...Array(n).keys()]),groups=Array.from({length:g},()=>[]);
   order.forEach((p,k)=>{const row=Math.floor(k/g),col=k%g;groups[row%2?g-1-col:col].push(p)}); // slangverdeling
   const ms=[];
-  groups.forEach((ids,gi)=>buildRR(ids.length).forEach(m=>ms.push({a:ids[m.a],b:ids[m.b],r:m.r,g:gi})));
+  groups.forEach((ids,gi)=>buildRR(ids.length).forEach(m=>ms.push(side({a:ids[m.a],b:ids[m.b],r:m.r,g:gi}))));
   ms.sort((x,y)=>x.r-y.r||x.g-y.g);
   S.groups=groups;S.adv=advOf(n,g);S.matches=ms;S.rounds=null;S.lot=shuffle([...Array(n).keys()]);
 }
@@ -312,7 +326,7 @@ function standings(){
   const t=S.players.map((p,i)=>({i,p,g:0,w:0,gl:0,v:0,d:0,pt:0}));
   S.matches.forEach(m=>{if(!m.done||m.dec)return;const A=t[m.a],B=t[m.b];A.g++;B.g++;A.d+=m.sa-m.sb;B.d+=m.sb-m.sa;
     if(m.sa===m.sb){A.gl++;B.gl++;A.pt++;B.pt++}else if(m.sa>m.sb){A.w++;B.v++;A.pt+=3}else{B.w++;A.v++;B.pt+=3}});
-  t.sort((x,y)=>y.pt-x.pt||y.d-x.d||x.p.localeCompare(y.p));
+  t.sort((x,y)=>y.pt-x.pt||y.d-x.d||(S.lot||[]).indexOf(x.i)-(S.lot||[]).indexOf(y.i));
   // 2 spelers gelijk aan kop: onderling resultaat beslist
   if(t.length>1&&t[0].pt===t[1].pt&&(t.length<3||t[2].pt<t[0].pt)&&h2h(t[0].i,t[1].i)===t[1].i)[t[0],t[1]]=[t[1],t[0]];
   // beslissingswedstrijd gespeeld: winnaar bovenaan
@@ -379,11 +393,12 @@ function renderSetup(){
   });
   if(busy)$('resume').onclick=()=>{S.peek=false;save();render();window.scrollTo(0,0)};
   $('start').onclick=()=>busy?ask('Het lopende toernooi stoppen en een nieuw toernooi beginnen?',startNew):startNew();
-  function startNew(){
-    S.peek=false;S.celebrated=false;S.players=Array.from({length:S.n},(_,i)=>(S.names[i]||'').trim()||'Speler '+(i+1));
-    if(S.mode==='ko'){if(pow2(S.n)){S.groups=null;S.matches=null;S.rounds=buildKO(S.n);resolveKO()}else buildQual(S.n)}else if(S.mode==='wk')buildWK(S.n,S.g||defGroups(S.n));else S.matches=shuffleRounds(buildRR(S.n));
-    S.phase='play';save();render();window.scrollTo(0,0);
-  }
+
+}
+function startNew(){
+  S.peek=false;S.celebrated=false;S.players=Array.from({length:S.n},(_,i)=>(S.names[i]||'').trim()||'Speler '+(i+1));
+  if(S.mode==='ko'){if(pow2(S.n)){S.groups=null;S.matches=null;S.rounds=buildKO(S.n);resolveKO()}else buildQual(S.n)}else if(S.mode==='wk')buildWK(S.n,S.g||defGroups(S.n));else{const pm=shuffle([...Array(S.n).keys()]);S.matches=shuffleRounds(buildRR(S.n).map(m=>side({a:pm[m.a],b:pm[m.b],r:m.r})));S.lot=shuffle([...Array(S.n).keys()])}
+  S.phase='play';save();render();window.scrollTo(0,0);drawShow();
 }
 function shuffleRounds(ms){const rs=shuffle([...new Set(ms.map(m=>m.r))]);return rs.flatMap(r=>shuffle(ms.filter(m=>m.r===r)))}
 
@@ -422,6 +437,7 @@ function renderTour(){
   const list=allMatches(),nx=list.find(x=>playable(x.m));
   const done=list.filter(x=>x.m.done).length,tot=list.filter(x=>x.m.a!==-1&&x.m.b!==-1).length;
   let h='';
+  const fresh=!allMatches().some(x=>x.m.done);
   if(champ!=null){
     h+=`<div class="champ"><div>Winnaar van het toernooi</div><div class="num">${esc(S.players[champ])}</div><div class="sub">${esc(runnerUp(champ))}</div></div>`;
     if(!S.celebrated){S.celebrated=true;save();celebrate(champ)}
@@ -445,7 +461,9 @@ function renderTour(){
   }else{
     h+=`<div class="card">${koRounds()}</div>`;
   }
+  if(fresh)h+=`<button class="redraw" id="redraw">Opnieuw loten</button>`;
   $('app').innerHTML=h;
+  if(fresh)$('redraw').onclick=()=>ask('Opnieuw loten? De wedstrijden en de indeling worden opnieuw door elkaar gehusseld.',startNew);
   document.querySelectorAll('[data-ref]').forEach(b=>b.onclick=()=>openBoard(b.dataset.ref.split(',').map((v,k)=>k?+v:v)));
 }
 
@@ -496,6 +514,14 @@ $('bSave').onclick=()=>{
 function runnerUp(c){
   if(S.mode!=='rr'){const F=S.rounds[S.rounds.length-1][0];const r=F.a===c?F.b:F.a;return r!=null&&r!==-1?'Tweede: '+S.players[r]+(F.done?` (${Math.max(F.sa,F.sb)}–${Math.min(F.sa,F.sb)} in de Pot der Potten)`:''):''}
   const t=standings().filter(r=>r.i!==c);return t.length?'Tweede: '+t[0].p:'';
+}
+function drawShow(){
+  const list=allMatches().filter(x=>playable(x.m)),first=list[0];
+  if(!first||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const d=$('draw'),A=$('drawA'),B=$('drawB'),P=S.players;d.hidden=false;d.classList.remove('done');
+  let t=0;const pick=()=>P[Math.random()*P.length|0];
+  const iv=setInterval(()=>{A.textContent=pick();B.textContent=pick();if((t+=70)>=1400){clearInterval(iv);A.textContent=nm(first.m.a);B.textContent=nm(first.m.b);d.classList.add('done');setTimeout(()=>{d.hidden=true},1300)}},70);
+  d.onclick=()=>{clearInterval(iv);d.hidden=true};
 }
 function celebrate(c){
   const el=$('celName');el.textContent='';
