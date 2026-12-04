@@ -224,6 +224,14 @@ const isOver=(a,b,mw)=>isWon(a,b,mw)||isDraw(a,b,mw);
 function server(sa,sb){const t=sa+sb;return t<20?Math.floor(t/2)%2:t%2} // 0 = speler links begint met serveren
 
 /* ---------- knock-out ---------- */
+const pow2=n=>(n&(n-1))===0;
+const qualOf=n=>{let q=1;while(q*2<=n)q*=2;return q}; // grootste macht van 2 die past
+function buildQual(n){ // iedereen speelt; bij oneven aantal speelt één speler twee keer
+  const o=shuffle([...Array(n).keys()]),ms=[];
+  for(let i=0;i+1<n;i+=2)ms.push({a:o[i],b:o[i+1],r:0,g:0});
+  if(n%2)ms.push({a:o[n-1],b:o[0],r:0,g:0});
+  S.groups=[o.slice()];S.adv=qualOf(n);S.matches=ms;S.rounds=null;S.lot=shuffle([...Array(n).keys()]);
+}
 function buildKO(n){
   let size=1;while(size<n)size*=2;
   const order=shuffle([...Array(n).keys()]);
@@ -278,6 +286,12 @@ function table(ids,filter){
 }
 const groupTable=gi=>table(S.groups[gi],m=>m.g===gi);
 function buildKOfromGroups(){
+  if(S.mode==='ko'){ // plaatsing: 1 tegen laatste, 2 tegen voorlaatste, beste twee pas in de Pot der Potten
+    const t=groupTable(0).slice(0,S.adv).map(r=>r.i);let o=[1];while(o.length<t.length){const L=o.length*2;o=o.flatMap(x=>[x,L+1-x])}
+    const r1=[];for(let k=0;k<o.length;k+=2)r1.push({a:t[o[k]-1],b:t[o[k+1]-1]});
+    const rounds=[r1];for(let m=r1.length/2;m>=1;m/=2)rounds.push(Array.from({length:m},()=>({})));
+    S.rounds=rounds;resolveKO();return;
+  }
   const adv=S.adv||2,q=S.groups.map((_,gi)=>groupTable(gi).slice(0,adv).map(r=>r.i)),top=[],bot=[];
   for(let k=0;k<S.groups.length;k+=2){if(adv===1)top.push({a:q[k][0],b:q[k+1][0]});else{top.push({a:q[k][0],b:q[k+1][1]});bot.push({a:q[k+1][0],b:q[k][1]})}}
   const r1=top.concat(bot),rounds=[r1];
@@ -345,7 +359,7 @@ function renderSetup(){
     <div class="step"><button id="minus" aria-label="Minder spelers">−</button><span class="num" id="cnt">${n}</span><button id="plus" aria-label="Meer spelers">+</button></div>
     <div class="lbl">Speelwijze</div>
     <div class="seg">
-      <button data-mode="ko" aria-pressed="${S.mode==='ko'}"><b>Knock-out</b><span>Verliezer ligt eruit. Snel, ${Math.max(1,n-1)} wedstrijden</span></button>
+      <button data-mode="ko" aria-pressed="${S.mode==='ko'}"><b>Knock-out</b><span>${pow2(n)?`Verliezer ligt eruit. ${n-1} wedstrijden`:`Iedereen speelt een eerste ronde, de beste ${qualOf(n)} gaan door. ${Math.ceil(n/2)+qualOf(n)-1} wedstrijden`}</span></button>
       <button data-mode="rr" aria-pressed="${S.mode==='rr'}"><b>Iedereen tegen iedereen</b><span>Met puntenstand, ${n*(n-1)/2} wedstrijden</span></button>
       <button data-mode="wk" aria-pressed="${S.mode==='wk'}" ${n<4?'disabled':''}><b>Toernooi</b><span>${n<4?'Vanaf 4 spelers':'Groepsfase, dan knock-out tot de Pot der Potten'}</span></button>
     </div>${S.mode==='wk'&&n>=4?wkPlan(n):''}
@@ -367,14 +381,14 @@ function renderSetup(){
   $('start').onclick=()=>busy?ask('Het lopende toernooi stoppen en een nieuw toernooi beginnen?',startNew):startNew();
   function startNew(){
     S.peek=false;S.celebrated=false;S.players=Array.from({length:S.n},(_,i)=>(S.names[i]||'').trim()||'Speler '+(i+1));
-    if(S.mode==='ko'){S.rounds=buildKO(S.n);resolveKO()}else if(S.mode==='wk')buildWK(S.n,S.g||defGroups(S.n));else S.matches=shuffleRounds(buildRR(S.n));
+    if(S.mode==='ko'){if(pow2(S.n)){S.groups=null;S.matches=null;S.rounds=buildKO(S.n);resolveKO()}else buildQual(S.n)}else if(S.mode==='wk')buildWK(S.n,S.g||defGroups(S.n));else S.matches=shuffleRounds(buildRR(S.n));
     S.phase='play';save();render();window.scrollTo(0,0);
   }
 }
 function shuffleRounds(ms){const rs=shuffle([...new Set(ms.map(m=>m.r))]);return rs.flatMap(r=>shuffle(ms.filter(m=>m.r===r)))}
 
 function allMatches(){
-  const g=S.mode==='ko'?[]:S.matches.map((m,i)=>({m,ref:['rr',i]}));
+  const g=(S.matches||[]).map((m,i)=>({m,ref:['rr',i]}));
   if(!S.rounds)return g;
   return g.concat(S.rounds.flatMap((R,r)=>R.map((m,i)=>({m,ref:['ko',r,i]}))));
 }
@@ -395,7 +409,7 @@ function who(p,ref,side){
 function matchBtn(m,ref,label){
   const w=m.done&&m.sa!==m.sb?(m.sa>m.sb?'a':'b'):null,bye=m.b===-1||m.a===-1;
   const ready=playable(m);
-  const lockNext=(ref[0]==='ko'&&m.done&&ref[1]+1<S.rounds.length&&S.rounds[ref[1]+1][ref[2]>>1].done)||(ref[0]==='rr'&&S.mode==='wk'&&!!S.rounds);
+  const lockNext=(ref[0]==='ko'&&m.done&&ref[1]+1<S.rounds.length&&S.rounds[ref[1]+1][ref[2]>>1].done)||(ref[0]==='rr'&&!!S.groups&&!!S.rounds);
   const tag=bye?'Vrij door':m.a==null&&m.b==null?'Wacht':m.done?(lockNext?'Gespeeld':'Wijzig'):ready?'Spelen':'Wacht';
   return `<button class="m${ready?' ready':''}" data-ref="${ref.join(',')}" ${(!ready&&!(m.done&&!lockNext))?'disabled':''} aria-label="${esc(label||'')}">
     <div><div class="p ${w==='a'?'w':w==='b'?'l':''}"><span>${esc(who(m.a,ref,0))}</span>${m.done?`<span class="sc">${m.sa}</span>`:''}</div>
@@ -414,16 +428,17 @@ function renderTour(){
   }
   else if(nx&&isFinal(nx.ref))h+=`<div class="potcard"><div class="pt">POT DER<br>POTTEN</div><div class="who">${esc(nm(nx.m.a))} – ${esc(nm(nx.m.b))}</div><button class="go" data-ref="${nx.ref.join(',')}">Naar het scorebord</button></div>`;
   else if(nx)h+=`<div class="next"><div>${nx.m.dec?'Beslissingswedstrijd: gelijk aan kop':`Volgende wedstrijd · ${done} van ${tot} gespeeld`}</div><div class="who">${esc(nm(nx.m.a))} – ${esc(nm(nx.m.b))}</div><button class="go" data-ref="${nx.ref.join(',')}">Naar het scorebord</button></div>`;
-  if(S.mode==='wk'){
+  if(S.groups){
+    const KQ=S.mode==='ko';
     const gDone=!S.matches.some(m=>!m.done),last=S.rounds?S.rounds.length:0;
-    const steps=['Groepsfase',...(S.rounds?S.rounds.map((_,r)=>roundName(r,last)):[])];
+    const steps=[KQ?'Eerste ronde':'Groepsfase',...(S.rounds?S.rounds.map((_,r)=>roundName(r,last)):[])];
     const curStep=champ!=null?steps.length-1:!gDone?0:S.rounds?1+S.rounds.findIndex(R=>R.some(m=>playable(m)||m.a==null||m.b==null)):0;
     h=`<div class="phase">${steps.map((t,k)=>`<span class="${k===curStep||(champ!=null&&k===steps.length-1)?'on':k<curStep||champ!=null?'ok':''}">${esc(t)}</span>`).join('')}</div>`+h;
     const ko=S.rounds?`<div class="card">${koRounds()}</div>`:'';
-    const groups=S.groups.map((ids,gi)=>`<div class="card grp round"><h2>Groep ${GL(gi)}<small>${(S.adv||2)===1?'winnaar door':'top 2 door'}</small></h2>
+    const groups=S.groups.map((ids,gi)=>`<div class="card grp round"><h2>${KQ?'Eerste ronde':'Groep '+GL(gi)}<small>${KQ?'top '+S.adv+' door':(S.adv||2)===1?'winnaar door':'top 2 door'}</small></h2>
       <table><thead><tr><th>#</th><th>Speler</th><th>Gesp.</th><th>Saldo</th><th>Ptn</th></tr></thead><tbody>${groupTable(gi).map((r,k)=>`<tr class="${k<(S.adv||2)?'q':''}"><td>${k+1}</td><td>${esc(r.p)}</td><td>${r.g}</td><td>${r.d>0?'+':''}${r.d}</td><td class="ptn">${r.pt}</td></tr>`).join('')}</tbody></table>
       ${S.matches.map((m,i)=>m.g===gi?matchBtn(m,['rr',i]):'').join('')}</div>`).join('');
-    h+=S.rounds?ko+`<details class="old"><summary>Uitslagen groepsfase</summary>${groups}</details>`:groups+`<p class="tip">Na de laatste groepswedstrijd wordt de knock-out vanzelf ingedeeld${(S.adv||2)===1?': de groepswinnaars spelen de Pot der Potten.':': de winnaar van de ene groep speelt tegen de nummer 2 van een andere groep.'}</p>`;
+    h+=S.rounds?ko+`<details class="old"><summary>${KQ?'Uitslagen eerste ronde':'Uitslagen groepsfase'}</summary>${groups}</details>`:groups+(KQ?`<p class="tip">Iedereen speelt eerst één wedstrijd${S.players.length%2?' (bij een oneven aantal speelt één speler er twee)':''}. De beste ${S.adv} op punten (winst 3, gelijk 1) en daarna saldo gaan door. Nummer 1 speelt tegen de laatste die doorgaat, zodat de twee besten elkaar pas in de Pot der Potten kunnen treffen.</p>`:``)+(KQ?'':`<p class="tip">Na de laatste groepswedstrijd wordt de knock-out vanzelf ingedeeld${(S.adv||2)===1?': de groepswinnaars spelen de Pot der Potten.':': de winnaar van de ene groep speelt tegen de nummer 2 van een andere groep.'}</p>`);
   }else if(S.mode==='rr'){
     h+=`<div class="card"><h2>Stand</h2><table><thead><tr><th>#</th><th>Speler</th><th>Gesp.</th><th>W</th><th>G</th><th>V</th><th>Saldo</th><th>Ptn</th></tr></thead><tbody>${standings().map((r,k)=>`<tr><td>${k+1}</td><td>${esc(r.p)}</td><td>${r.g}</td><td>${r.w}</td><td>${r.gl}</td><td>${r.v}</td><td>${r.d>0?'+':''}${r.d}</td><td class="ptn">${r.pt}</td></tr>`).join('')}</tbody></table><p class="tip">Winst 3 punten, gelijkspel 1, verlies 0. Bij gelijke punten beslist het onderlinge resultaat, dan het saldo, en anders een beslissingswedstrijd.</p></div>`;
     h+=`<div class="card round"><h2>Wedstrijden</h2>${S.matches.map((m,i)=>(m.dec?'<h3>Beslissingswedstrijd</h3>':'')+matchBtn(m,['rr',i])).join('')}</div>`;
@@ -472,7 +487,7 @@ $('bClose').onclick=()=>{if(cur.sa+cur.sb>0&&!isOver(cur.sa,cur.sb,cur.mw))ask('
 $('bSave').onclick=()=>{
   const m=getM(cur.ref);m.sa=cur.sa;m.sb=cur.sb;m.done=true;S.celebrated=false;
   if(cur.ref[0]==='ko')resolveKO();
-  else if(S.mode==='wk'){if(!S.matches.some(x=>!x.done))buildKOfromGroups()}
+  else if(S.groups){if(!S.matches.some(x=>!x.done))buildKOfromGroups()}
   else if(!m.dec){const i=S.matches.findIndex(x=>x.dec&&!x.done);if(i>=0)S.matches.splice(i,1)} // stand gewijzigd: opnieuw bepalen
   save();closeBoard();render();window.scrollTo(0,0);
 };
