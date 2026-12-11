@@ -570,6 +570,17 @@ function confetti(cv){
 $('celView').onclick=()=>{$('cel').hidden=true};
 $('celNew').onclick=()=>{$('cel').hidden=true;S={phase:'setup',n:S.n,mode:S.mode,names:S.names};save();render();window.scrollTo(0,0)};
 
+/* ---------- automatisch bijwerken: bij openen kijken of er een nieuwere versie online staat ---------- */
+const VERSION='2026-12-11a';
+async function checkUpdate(){
+  try{
+    const t=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'');
+    const v=(t.match(/const VERSION='([^']+)'/)||[])[1];
+    if(v&&v!==VERSION){save();location.replace(location.pathname+'?v='+Date.now())}
+  }catch(e){}
+}
+if(location.protocol.startsWith('http')){checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()})}
+
 /* ---------- vernieuwen: haal altijd de nieuwste versie op, stand blijft bewaard ---------- */
 document.querySelectorAll('.refresh').forEach(b=>b.onclick=()=>{b.classList.add('spin');save();location.replace(location.pathname+'?v='+Date.now())});
 
