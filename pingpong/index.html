@@ -302,8 +302,7 @@ function table(ids,filter){
   S.matches.forEach(m=>{if(!m.done||m.dec||!filter(m))return;const A=by[m.a],B=by[m.b];if(!A||!B)return;A.g++;B.g++;A.d+=m.sa-m.sb;B.d+=m.sb-m.sa;A.pf+=m.sa;B.pf+=m.sb;
     if(m.sa===m.sb){A.gl++;B.gl++;A.pt++;B.pt++}else if(m.sa>m.sb){A.w++;B.v++;A.pt+=3}else{B.w++;A.v++;B.pt+=3}});
   const lot=S.lot||[];
-  t.sort((x,y)=>y.pt-x.pt||y.d-x.d||y.pf-x.pf||lot.indexOf(x.i)-lot.indexOf(y.i));
-  for(let k=0;k<t.length-1;k++){const same=t.filter(r=>r.pt===t[k].pt);if(same.length===2&&t[k+1].pt===t[k].pt&&h2h(t[k].i,t[k+1].i)===t[k+1].i){[t[k],t[k+1]]=[t[k+1],t[k]];k++}}
+  t.sort((x,y)=>y.pt-x.pt||y.d-x.d||hh(x,y)||y.pf-x.pf||lot.indexOf(x.i)-lot.indexOf(y.i));
   return t;
 }
 const groupTable=gi=>table(S.groups[gi],m=>m.g===gi);
@@ -330,6 +329,7 @@ function buildRR(n){
   }
   return out;
 }
+const hh=(x,y)=>{const w=h2h(x.i,y.i);return w===x.i?-1:w===y.i?1:0}; // onderling, als punten en saldo gelijk zijn
 function h2h(x,y){ // onderling resultaat, ook als ze twee keer tegen elkaar speelden: punten, dan saldo
   let px=0,py=0,dx=0;
   S.matches.forEach(m=>{if(m.dec||!m.done||!((m.a===x&&m.b===y)||(m.a===y&&m.b===x)))return;const sx=m.a===x?m.sa:m.sb,sy=m.a===x?m.sb:m.sa;dx+=sx-sy;if(sx>sy)px+=3;else if(sy>sx)py+=3;else{px++;py++}});
@@ -339,24 +339,23 @@ function standings(){
   const t=S.players.map((p,i)=>({i,p,g:0,w:0,gl:0,v:0,d:0,pt:0}));
   S.matches.forEach(m=>{if(!m.done||m.dec)return;const A=t[m.a],B=t[m.b];A.g++;B.g++;A.d+=m.sa-m.sb;B.d+=m.sb-m.sa;
     if(m.sa===m.sb){A.gl++;B.gl++;A.pt++;B.pt++}else if(m.sa>m.sb){A.w++;B.v++;A.pt+=3}else{B.w++;A.v++;B.pt+=3}});
-  t.sort((x,y)=>y.pt-x.pt||y.d-x.d||(S.lot||[]).indexOf(x.i)-(S.lot||[]).indexOf(y.i));
+  t.sort((x,y)=>y.pt-x.pt||y.d-x.d||hh(x,y)||(S.lot||[]).indexOf(x.i)-(S.lot||[]).indexOf(y.i));
   // 2 spelers gelijk aan kop: onderling resultaat beslist
-  if(t.length>1&&t[0].pt===t[1].pt&&(t.length<3||t[2].pt<t[0].pt)&&h2h(t[0].i,t[1].i)===t[1].i)[t[0],t[1]]=[t[1],t[0]];
   // beslissingswedstrijd gespeeld: winnaar bovenaan
   const dec=S.matches.find(m=>m.dec&&m.done);
   if(dec){const w=dec.sa>dec.sb?dec.a:dec.b,k=t.findIndex(r=>r.i===w);t.unshift(...t.splice(k,1))}
   return t;
 }
-/* altijd één winnaar: meeste punten → onderling (bij 2) → saldo → beslissingswedstrijd */
+/* altijd één winnaar: meeste punten → saldo → onderling → beslissingswedstrijd */
 function champRR(){
   if(S.matches.some(m=>!m.dec&&!m.done))return null;
   const dec=S.matches.find(m=>m.dec);
   if(dec)return dec.done?(dec.sa>dec.sb?dec.a:dec.b):null;
   const t=standings(),top=t.filter(r=>r.pt===t[0].pt);
   if(top.length===1)return top[0].i;
-  if(top.length===2){const w=h2h(top[0].i,top[1].i);if(w!=null)return w}
   const best=top.filter(r=>r.d===top[0].d);
   if(best.length===1)return best[0].i;
+  if(best.length===2){const w=h2h(best[0].i,best[1].i);if(w!=null)return w}
   S.matches.push({a:best[0].i,b:best[1].i,dec:true});save();
   return null;
 }
@@ -393,7 +392,7 @@ function renderSetup(){
     <div class="lbl">Namen</div>
     <div class="names">${Array.from({length:n},(_,i)=>`<input id="nm${i}" data-i="${i}" placeholder="Speler ${i+1}" value="${esc(S.names[i]||'')}" autocomplete="off" enterkeyhint="next">`).join('')}</div>
     <button class="go" id="start">Start toernooi</button>
-    <p class="tip">We spelen tot 11 met 2 punten verschil. Bij 15–15 is het gelijkspel. Serveren wisselt om de 2 punten, vanaf 10–10 om en om. In een poule of groep: winst 3 punten, gelijkspel 1, verlies 0. In een knock-out moet er een winnaar komen, dus daar beslist bij 15–15 het volgende punt. De laatste wedstrijd is de Pot der Potten. Er is altijd één toernooiwinnaar.</p>
+    <p class="tip">We spelen tot 11 met 2 punten verschil. Bij 15–15 is het gelijkspel. Serveren wisselt om de 2 punten, vanaf 10–10 om en om. In een poule of groep: winst 3 punten, gelijkspel 1, verlies 0. Bij gelijke punten telt eerst het saldo, dan het onderlinge resultaat. In een knock-out moet er een winnaar komen, dus daar beslist bij 15–15 het volgende punt. De laatste wedstrijd is de Pot der Potten. Er is altijd één toernooiwinnaar.</p>
   </div>
   <div class="card" style="display:flex;gap:16px;align-items:center"><img src="apple-touch-icon.png" alt="" style="width:64px;height:64px;border-radius:15px;flex:none;box-shadow:0 4px 10px rgba(0,45,95,.25)"><div><h2 style="font-size:18px;margin-bottom:4px">Op je beginscherm</h2><p style="margin:0;font-size:14px;color:var(--mut)">Safari → Deel → <b>Zet op beginscherm</b>. Het toernooi blijft op dit toestel bewaard.</p></div></div>`;
   $('minus').onclick=()=>{if(S.n>2){S.n--;save();renderSetup()}};
@@ -467,9 +466,9 @@ function renderTour(){
     const groups=S.groups.map((ids,gi)=>`<div class="card grp round"><h2>${KQ?'Eerste ronde':S.groups.length===1?'Poule':'Groep '+GL(gi)}<small>${KQ?'top '+S.adv+' door':S.groups.length===1?'top 2 naar de Pot der Potten':(S.adv||2)===1?'winnaar door':'top 2 door'}</small></h2>
       <table><thead><tr><th>#</th><th>Speler</th><th>Gesp.</th><th>Saldo</th><th>Ptn</th></tr></thead><tbody>${groupTable(gi).map((r,k)=>`<tr class="${k<(S.adv||2)?'q':''}"><td>${k+1}</td><td>${esc(r.p)}</td><td>${r.g}</td><td>${r.d>0?'+':''}${r.d}</td><td class="ptn">${r.pt}</td></tr>`).join('')}</tbody></table>
       ${S.matches.map((m,i)=>m.g===gi?matchBtn(m,['rr',i]):'').join('')}</div>`).join('');
-    h+=S.rounds?ko+`<details class="old"><summary>${KQ?'Uitslagen eerste ronde':'Uitslagen groepsfase'}</summary>${groups}</details>`:groups+(KQ?`<p class="tip">Iedereen speelt eerst één wedstrijd${S.players.length%2?' (bij een oneven aantal speelt één speler er twee)':''}. De beste ${S.adv} op punten (winst 3, gelijk 1) en daarna saldo gaan door. Nummer 1 speelt tegen de laatste die doorgaat, zodat de twee besten elkaar pas in de Pot der Potten kunnen treffen.</p>`:``)+(KQ?'':`<p class="tip">${S.groups.length===1?'Na de laatste poulewedstrijd spelen de nummers 1 en 2 de Pot der Potten.':'Na de laatste groepswedstrijd wordt de knock-out vanzelf ingedeeld'}${S.groups.length===1?'':(S.adv||2)===1?': de groepswinnaars spelen de Pot der Potten.':': de winnaar van de ene groep speelt tegen de nummer 2 van een andere groep.'}</p>`);
+    h+=S.rounds?ko+`<details class="old"><summary>${KQ?'Uitslagen eerste ronde':'Uitslagen groepsfase'}</summary>${groups}</details>`:groups+(KQ?`<p class="tip">Iedereen speelt eerst één wedstrijd${S.players.length%2?' (bij een oneven aantal speelt één speler er twee)':''}. De beste ${S.adv} op punten (winst 3, gelijk 1), daarna saldo en dan het onderlinge resultaat gaan door. Nummer 1 speelt tegen de laatste die doorgaat, zodat de twee besten elkaar pas in de Pot der Potten kunnen treffen.</p>`:``)+(KQ?'':`<p class="tip">${S.groups.length===1?'Na de laatste poulewedstrijd spelen de nummers 1 en 2 de Pot der Potten.':'Na de laatste groepswedstrijd wordt de knock-out vanzelf ingedeeld'}${S.groups.length===1?'':(S.adv||2)===1?': de groepswinnaars spelen de Pot der Potten.':': de winnaar van de ene groep speelt tegen de nummer 2 van een andere groep.'}</p>`);
   }else if(S.mode==='rr'){
-    h+=`<div class="card"><h2>Stand</h2><table><thead><tr><th>#</th><th>Speler</th><th>Gesp.</th><th>W</th><th>G</th><th>V</th><th>Saldo</th><th>Ptn</th></tr></thead><tbody>${standings().map((r,k)=>`<tr><td>${k+1}</td><td>${esc(r.p)}</td><td>${r.g}</td><td>${r.w}</td><td>${r.gl}</td><td>${r.v}</td><td>${r.d>0?'+':''}${r.d}</td><td class="ptn">${r.pt}</td></tr>`).join('')}</tbody></table><p class="tip">Winst 3 punten, gelijkspel 1, verlies 0. Bij gelijke punten beslist het onderlinge resultaat, dan het saldo, en anders een beslissingswedstrijd.</p></div>`;
+    h+=`<div class="card"><h2>Stand</h2><table><thead><tr><th>#</th><th>Speler</th><th>Gesp.</th><th>W</th><th>G</th><th>V</th><th>Saldo</th><th>Ptn</th></tr></thead><tbody>${standings().map((r,k)=>`<tr><td>${k+1}</td><td>${esc(r.p)}</td><td>${r.g}</td><td>${r.w}</td><td>${r.gl}</td><td>${r.v}</td><td>${r.d>0?'+':''}${r.d}</td><td class="ptn">${r.pt}</td></tr>`).join('')}</tbody></table><p class="tip">Winst 3 punten, gelijkspel 1, verlies 0. Bij gelijke punten beslist het saldo, dan het onderlinge resultaat, en anders een beslissingswedstrijd.</p></div>`;
     h+=`<div class="card round"><h2>Wedstrijden</h2>${S.matches.map((m,i)=>(m.dec?'<h3>Beslissingswedstrijd</h3>':'')+matchBtn(m,['rr',i])).join('')}</div>`;
   }else{
     h+=`<div class="card">${koRounds()}</div>`;
@@ -571,7 +570,7 @@ $('celView').onclick=()=>{$('cel').hidden=true};
 $('celNew').onclick=()=>{$('cel').hidden=true;S={phase:'setup',n:S.n,mode:S.mode,names:S.names};save();render();window.scrollTo(0,0)};
 
 /* ---------- automatisch bijwerken: bij openen kijken of er een nieuwere versie online staat ---------- */
-const VERSION='2026-12-11a';
+const VERSION='2026-12-11b';
 async function checkUpdate(){
   try{
     const t=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'');
