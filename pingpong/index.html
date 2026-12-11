@@ -179,6 +179,10 @@ td.ptn{font-weight:800;font-size:18px;color:var(--or)}
 .lot .vs2{opacity:.7;font-weight:600}
 .lot.done .lead:first-child{display:none}.lot.done .l2{display:block;margin-bottom:8px}
 .lot.done .dn{color:var(--orl);animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+.fastc{display:flex;gap:12px;align-items:center;margin-top:16px;padding:12px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line);color:var(--or)}
+.fastc div{display:flex;flex-direction:column;color:var(--ink)}.fastc b{font-size:15px}.fastc span{font-size:13px;color:var(--mut)}
+.m .tag small{font-weight:600;font-variant-numeric:tabular-nums}.m .tag{text-align:center;line-height:1.25}
+.cel .fast{color:var(--orl);font-size:14px}
 .redraw{width:100%;margin-top:14px;background:var(--card);border:1px solid var(--line);font-weight:600;color:var(--navy2)}
 @keyframes pop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
 .champ .sub{opacity:.95;margin-top:6px;font-weight:600;font-size:14px}
@@ -200,6 +204,7 @@ td.ptn{font-weight:800;font-size:18px;color:var(--or)}
   <div class="sub">Winnaar van het toernooi</div>
   <div class="num" id="celName"></div>
   <div class="sub" id="celSub"></div>
+  <div class="sub fast" id="celFast"></div>
   <div class="row"><button id="celView">Bekijk uitslag</button><button class="alt" id="celNew">Nieuw toernooi</button></div>
   <img class="logo" src="logo.png" alt="">
 </div></section>
@@ -437,7 +442,7 @@ function matchBtn(m,ref,label){
   return `<button class="m${ready?' ready':''}" data-ref="${ref.join(',')}" ${(!ready&&!(m.done&&!lockNext))?'disabled':''} aria-label="${esc(label||'')}">
     <div><div class="p ${w==='a'?'w':w==='b'?'l':''}"><span>${esc(who(m.a,ref,0))}</span>${m.done?`<span class="sc">${m.sa}</span>`:''}</div>
     <div class="p ${w==='b'?'w':w==='a'?'l':''}"><span>${esc(who(m.b,ref,1))}</span>${m.done?`<span class="sc">${m.sb}</span>`:''}</div></div>
-    <span class="tag">${tag}</span></button>`;
+    <span class="tag">${tag}${m.done&&m.dur?`<br><small>${fmt(m.dur)}</small>`:''}</span></button>`;
 }
 
 function renderTour(){
@@ -469,6 +474,8 @@ function renderTour(){
   }else{
     h+=`<div class="card">${koRounds()}</div>`;
   }
+  const fx=fastest();
+  if(fx){const ph=h.indexOf('<div class="card');const card=`<div class="fastc"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 9v4l3 2M9 2h6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><div><b>Snelste potje: ${fmt(fx.m.dur)} min</b><span>${esc(nm(fx.m.a))} – ${esc(nm(fx.m.b))} · ${fx.m.sa}–${fx.m.sb}</span></div></div>`;h=ph<0?h+card:h.slice(0,ph)+card+h.slice(ph)}
   if(fresh)h+=`<button class="redraw" id="redraw">Opnieuw loten</button>`;
   $('app').innerHTML=h;
   if(fresh)$('redraw').onclick=()=>ask('Opnieuw loten? De wedstrijden en de indeling worden opnieuw door elkaar gehusseld.',startNew);
@@ -502,16 +509,18 @@ function drawBoard(){
   $('halves').querySelectorAll('.half').forEach(h=>h.onclick=()=>{
     if(isOver(c.sa,c.sb,c.mw))return;
     c.hist.push([c.sa,c.sb]);h.dataset.k==='a'?c.sa++:c.sb++;
+    if(!c.t0)c.t0=Date.now();if(isOver(c.sa,c.sb,c.mw))c.t1=Date.now();
     drawBoard();const el=$('halves').querySelector(`[data-k="${h.dataset.k}"]`);el.classList.add('bump');setTimeout(()=>el.classList.remove('bump'),130);
   });
 }
 function closeBoard(){$('board').hidden=true;document.body.style.overflow='';cur=null;delete S.live;save();try{lock&&lock.release()}catch(e){}}
-$('bUndo').onclick=()=>{if(cur.hist.length){[cur.sa,cur.sb]=cur.hist.pop();drawBoard()}};
-$('bClear').onclick=()=>{cur.hist.push([cur.sa,cur.sb]);cur.sa=cur.sb=0;drawBoard()};
+$('bUndo').onclick=()=>{if(cur.hist.length){[cur.sa,cur.sb]=cur.hist.pop();if(!isOver(cur.sa,cur.sb,cur.mw))delete cur.t1;if(!cur.sa&&!cur.sb)delete cur.t0;drawBoard()}};
+$('bClear').onclick=()=>{cur.hist.push([cur.sa,cur.sb]);cur.sa=cur.sb=0;delete cur.t0;delete cur.t1;drawBoard()};
 $('bSwap').onclick=()=>{cur.swap=!cur.swap;drawBoard()};
 $('bClose').onclick=()=>{if(cur.sa+cur.sb>0&&!isOver(cur.sa,cur.sb,cur.mw))ask('Stoppen? De stand van deze wedstrijd gaat verloren.',closeBoard);else closeBoard()};
 $('bSave').onclick=()=>{
   const m=getM(cur.ref);m.sa=cur.sa;m.sb=cur.sb;m.done=true;S.celebrated=false;
+  if(cur.t0&&cur.t1)m.dur=cur.t1-cur.t0;else delete m.dur;
   if(cur.ref[0]==='ko')resolveKO();
   else if(S.groups){if(!S.matches.some(x=>!x.done))buildKOfromGroups()}
   else if(!m.dec){const i=S.matches.findIndex(x=>x.dec&&!x.done);if(i>=0)S.matches.splice(i,1)} // stand gewijzigd: opnieuw bepalen
@@ -531,10 +540,14 @@ function drawShow(){
   const iv=setInterval(()=>{A.textContent=pick();B.textContent=pick();if((t+=70)>=1400){clearInterval(iv);A.textContent=nm(first.m.a);B.textContent=nm(first.m.b);d.classList.add('done');setTimeout(()=>{d.hidden=true},1300)}},70);
   d.onclick=()=>{clearInterval(iv);d.hidden=true};
 }
+const fmt=ms=>{const s=Math.round(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function fastest(){let f=null;allMatches().forEach(x=>{if(x.m.done&&x.m.dur&&(!f||x.m.dur<f.m.dur))f=x});return f}
+const fastTxt=f=>`${fmt(f.m.dur)} min · ${nm(f.m.a)} – ${nm(f.m.b)} (${f.m.sa}–${f.m.sb})`;
 function celebrate(c){
   const el=$('celName');el.textContent='';
   [...S.players[c]].forEach((ch,i)=>{const sp=document.createElement('span');sp.textContent=ch===' '?'\u00a0':ch;sp.style.setProperty('--i',i);el.appendChild(sp)});
   $('celSub').textContent=runnerUp(c);$('cel').hidden=false;
+  const f=fastest();$('celFast').textContent=f?'Snelste potje: '+fastTxt(f):'';
   const cel=$('cel');cel.classList.remove('go');void cel.offsetWidth;cel.classList.add('go');
   confetti($('conf'));
 }
