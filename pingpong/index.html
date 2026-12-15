@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Pingpong Toernooi</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;1,600;1,800&family=Montserrat:wght@500;600;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: sportief en zakelijk, in de huisstijl van Van der Kolk
    IDEA: het ronde logo als batje; de facetten uit het logo als textuur
@@ -194,9 +194,91 @@ td.ptn{font-weight:800;font-size:18px;color:var(--or)}
 .dlg .row button{background:var(--soft);border:1px solid var(--line);font-weight:600}
 .dlg .row .danger{background:#d93636;color:#fff;border:0}
 </style>
+<style>
+/* ---------- TV-stijl: sportuitzending in Van der Kolk-kleuren ---------- */
+:root{--tv:"Barlow Condensed",Montserrat,system-ui,sans-serif;--red:#e5322d}
+.card h2,.next .who,.potcard .pt,.champ .num,.half .pt,.half .nm,.pot .kop,.cel .num,.lot .dn{font-family:var(--tv)}
+.card h2{font-style:italic;font-weight:800;text-transform:uppercase;font-size:26px;letter-spacing:.01em}
+/* fasebalk als ticker */
+.phase{gap:0;background:var(--navy);border-radius:14px;overflow-x:auto;flex-wrap:nowrap;padding:4px;box-shadow:0 6px 16px rgba(0,45,95,.2)}
+.phase span{flex:none;background:none;border:0;border-radius:10px;color:rgba(255,255,255,.55);font:800 15px var(--tv);font-style:italic;text-transform:uppercase;letter-spacing:.03em;padding:8px 12px}
+.phase span+span::before{content:"›";margin-right:10px;color:rgba(255,255,255,.35);font-style:normal}
+.phase span.ok{color:#fff}
+.phase span.on{background:var(--or);color:#fff}
+.phase span.on::before{color:#fff}
+/* volgende wedstrijd als tv-aankondiging */
+.next{padding:18px 18px 18px;position:relative;overflow:hidden}
+.next .lbl2{display:flex;align-items:center;gap:8px;font:800 14px var(--tv);font-style:italic;text-transform:uppercase;letter-spacing:.06em;color:var(--orl)}
+.next .lbl2 i,.live i{width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 0 3px rgba(229,50,45,.3);animation:blink 1.2s ease-in-out infinite}
+.next .lbl2 small{margin-left:auto;color:rgba(255,255,255,.7);font:600 12px Montserrat;font-style:normal;letter-spacing:0;text-transform:none}
+.vsrow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;margin:14px 0 16px}
+.vsrow span{font:800 clamp(24px,7.4vw,34px)/1 var(--tv);font-style:italic;text-transform:uppercase;overflow-wrap:anywhere}
+.vsrow span:last-child{text-align:right}
+.vsrow b{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--or);color:#fff;font:800 18px var(--tv);font-style:italic;box-shadow:0 0 0 4px rgba(224,140,46,.25)}
+.potcard .vsrow b{background:#002d5f;box-shadow:0 0 0 4px rgba(0,45,95,.25)}
+.potcard .vsrow{color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.15)}
+@keyframes blink{50%{opacity:.35}}
+/* standen als tv-graphic */
+.grp table{border-collapse:separate;border-spacing:0 3px;margin-top:4px}
+.grp thead th{background:var(--navy);color:#fff;font:800 13px var(--tv);font-style:italic;text-transform:uppercase;letter-spacing:.04em;border:0;padding:7px 6px}
+.grp thead th:first-child{border-radius:8px 0 0 8px}.grp thead th:last-child{border-radius:0 8px 8px 0}
+.grp td{border:0;background:var(--soft)}
+.grp td:first-child{border-radius:8px 0 0 8px;text-align:center;font:800 16px var(--tv);font-style:italic;width:34px}
+.grp td:last-child{border-radius:0 8px 8px 0}
+.grp tr.q td:first-child{background:var(--or)!important;color:#fff;box-shadow:none}
+.grp td.ptn{font:800 20px var(--tv);font-style:italic}
+.champ .num{font-style:italic;text-transform:uppercase;font-size:clamp(44px,13vw,68px)}
+/* toernooischema */
+.brkcard h2{display:block}
+.brkcard h2 small{display:block;margin-top:2px;font:600 12px Montserrat;color:var(--mut);text-transform:none;font-style:normal}
+.brkwrap{overflow-x:auto;margin:4px -20px 0;padding:4px 20px 8px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.brk{display:block}
+.brk .bh{font:800 13px var(--tv);font-style:italic;letter-spacing:.06em;fill:var(--mut)}
+.brk .bh.now{fill:var(--or)}
+.brk .cn{fill:none;stroke:var(--line);stroke-width:2}
+.brk .cn.on{stroke:var(--or)}
+.brk .box{fill:var(--card);stroke:var(--line);stroke-width:1.5}
+.brk .sep{stroke:var(--line);stroke-width:1}
+.brk text{font-family:var(--tv);font-size:17px;font-weight:700;fill:var(--ink)}
+.brk .lab{fill:var(--mut);font-style:italic;font-weight:600}
+.brk .los{fill:var(--mut);font-weight:600}
+.brk .win{font-weight:800}
+.brk .sc{font-weight:800;text-anchor:end}
+.brk .wbar{fill:var(--or)}
+.brk .play{cursor:pointer}
+.brk .play .box{stroke:var(--or);stroke-width:2.5}
+.brk .tagr{fill:var(--or)}.brk .tagt{fill:#fff;font-size:11px;font-weight:800;letter-spacing:.08em;text-anchor:middle}
+.brk .chb{fill:var(--navy)}.brk .chb.won{fill:var(--or)}
+.brk .cht{fill:#fff;text-anchor:middle}.brk .chs{fill:rgba(255,255,255,.75);font-size:12px;letter-spacing:.12em;text-anchor:middle;font-style:italic}
+/* scorebord als tv-uitzending */
+.board{background:#000d1f}
+.bhead .info{display:flex;align-items:center;gap:8px;font:800 15px var(--tv);font-style:italic;text-transform:uppercase;letter-spacing:.04em;opacity:1;min-width:0}
+.live{display:inline-flex;align-items:center;gap:6px;background:var(--red);color:#fff;padding:3px 9px 3px 7px;border-radius:6px;font:800 13px var(--tv);letter-spacing:.08em}
+.live i{background:#fff;box-shadow:none}
+#bRound{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bClock{background:rgba(255,255,255,.12);padding:3px 8px;border-radius:6px;font-variant-numeric:tabular-nums;font-style:normal}
+.half{border-radius:18px;justify-content:center;gap:0;padding:18px 12px}
+.half .nm{font-weight:800;font-style:italic;text-transform:uppercase;letter-spacing:.02em;font-size:clamp(22px,6.4vw,32px);background:#fff;color:var(--navy);padding:4px 16px 3px;border-radius:6px;box-shadow:0 4px 0 rgba(0,0,0,.18);max-width:92%}
+.half:nth-child(2) .nm{color:var(--ord)}
+.half .pt{font-weight:800;font-style:italic;font-size:clamp(130px,40vw,240px);line-height:.92;letter-spacing:-.02em;margin-top:6px;text-shadow:0 8px 0 rgba(0,0,0,.18)}
+.half .wn{font:800 22px var(--tv);font-style:italic;text-transform:uppercase;letter-spacing:.08em;margin-top:4px}
+.half .srv{top:12px;right:12px;background:rgba(0,0,0,.28);font:800 12px var(--tv);letter-spacing:.1em;text-transform:uppercase}
+.half.won{box-shadow:inset 0 0 0 4px #fff,0 0 30px rgba(241,182,102,.35)}
+.arena{position:relative;display:grid;min-height:0}
+.bhead{gap:6px;padding-left:10px;padding-right:10px}.bhead>span{gap:6px!important}
+.lt{position:absolute;left:12px;right:12px;top:50%;transform:translateY(-50%);z-index:3;display:flex;justify-content:center;pointer-events:none}
+.lt[hidden]{display:none}
+.lt span{display:inline-flex;align-items:center;gap:10px;background:#fff;color:var(--navy);font:800 clamp(18px,5.4vw,26px) var(--tv);font-style:italic;text-transform:uppercase;letter-spacing:.03em;padding:8px 18px 8px 14px;border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.45);border-left:8px solid var(--or);max-width:100%}
+.lt.hot span{background:var(--or);color:#fff;border-left-color:var(--red)}
+.lt.calm span{background:rgba(255,255,255,.92);color:var(--navy);border-left-color:var(--navy2);font-size:16px}
+.lt.in span{animation:ltin .35s cubic-bezier(.2,1.4,.4,1)}
+@keyframes ltin{from{transform:translateX(-30px) skewX(-8deg);opacity:0}to{transform:none;opacity:1}}
+@media (orientation:landscape),(min-width:601px){.lt{top:auto;bottom:96px;transform:none}}
+</style>
 <section class="board" id="board" hidden aria-label="Scorebord">
-  <div class="bhead"><button class="ghost back" id="bClose" aria-label="Terug"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="info" id="bInfo"></div><span style="display:flex;gap:8px"><button class="ghost back refresh" aria-label="Vernieuwen"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="ghost" id="bSwap" aria-label="Kanten wisselen">Wissel</button></span></div>
-  <div class="halves" id="halves"></div>
+  <div class="bhead"><button class="ghost back" id="bClose" aria-label="Terug"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="info"><span class="live"><i></i>LIVE</span><span id="bRound"></span><span id="bClock">0:00</span></div><span style="display:flex;gap:8px"><button class="ghost back refresh" aria-label="Vernieuwen"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="ghost back" id="bSwap" aria-label="Kanten wisselen"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4L3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></span></div>
+  <div class="arena"><div class="halves" id="halves"></div>
+  <div class="lt" id="lt" hidden aria-live="polite"><span id="bInfo"></span></div></div>
   <div class="bfoot"><button id="bUndo">Ongedaan maken</button><button id="bClear">Score op 0</button><button class="save" id="bSave" hidden>Uitslag opslaan</button></div>
 </section>
 <section class="cel" id="cel" hidden aria-live="polite"><canvas class="conf" id="conf" aria-hidden="true"></canvas><div class="celin">
@@ -422,6 +504,51 @@ function allMatches(){
 const getM=ref=>ref[0]==='rr'?S.matches[ref[1]]:S.rounds[ref[1]][ref[2]];
 const playable=m=>m.a!=null&&m.b!=null&&m.a!==-1&&m.b!==-1&&!m.done;
 
+// kolommen van het schema: echte knock-out, of vooraf ingevulde plekken tijdens poule/groepen/eerste ronde
+function bracketData(){
+  if(S.rounds)return S.rounds.map((R,r)=>R.map((m,i)=>({m,ref:['ko',r,i]})));
+  if(!S.groups)return null;
+  let r1=[];
+  if(S.mode==='ko'){let o=[1];while(o.length<S.adv){const L=o.length*2;o=o.flatMap(x=>[x,L+1-x])}for(let k=0;k<o.length;k+=2)r1.push(['Nr. '+o[k],'Nr. '+o[k+1]])}
+  else if(S.groups.length===1)r1.push(['1e Poule','2e Poule']);
+  else{const top=[],bot=[];for(let k=0;k<S.groups.length;k+=2){top.push(['1e Groep '+GL(k),'2e Groep '+GL(k+1)]);bot.push(['1e Groep '+GL(k+1),'2e Groep '+GL(k)])}r1=top.concat(bot)}
+  const cols=[r1.map(l=>({m:{},lab:l}))];for(let n=r1.length/2;n>=1;n/=2)cols.push(Array.from({length:n},()=>({m:{}})));
+  return cols;
+}
+function bracketSVG(){
+  const cols=bracketData();if(!cols)return '';
+  const n1=cols[0].length,BW=156,BH=58,GX=28,U=74,TOP=30,CW=132;
+  const W=cols.length*(BW+GX)+CW,H=Math.max(TOP+n1*U,TOP+96)+4;
+  const cut=t=>t.length>15?t.slice(0,14)+'…':t;
+  const cy=(r,i)=>TOP+(i+.5)*(2**r)*U;
+  let nowCol=cols.findIndex(C=>C.some(it=>it.ref&&playable(it.m)));const scrollCol=champion()!=null?cols.length:nowCol;
+  let g='';
+  cols.forEach((C,r)=>{
+    const x=r*(BW+GX);
+    g+=`<text class="bh${r===nowCol?' now':''}" x="${x+2}" y="16">${esc(roundName(r,cols.length).toUpperCase())}</text>`;
+    C.forEach((it,i)=>{
+      const m=it.m,y=cy(r,i)-BH/2,w=m.done&&m.sa!==m.sb?(m.sa>m.sb?'a':'b'):null,pl=it.ref&&playable(m);
+      // verbindingslijn naar de volgende ronde of naar de kampioen
+      const nx=x+BW,ny=r<cols.length-1?cy(r+1,i>>1):cy(r,i);
+      g+=`<path class="cn${w?' on':''}" d="M${nx} ${cy(r,i)}H${nx+GX/2}V${ny}H${nx+GX}"/>`;
+      const row=(k,yy)=>{const p=m[k],known=p!=null&&p!==-1,lab=!known&&it.lab?it.lab[k==='a'?0:1]:null;
+        const t=known?nm(p):p===-1?'vrij':lab||'—';const cl=lab||!known?'lab':w===k?'win':w?'los':'';
+        return (w===k?`<rect class="wbar" x="${x}" y="${yy-21}" width="5" height="29" rx="2"/>`:'')+
+          `<text class="${cl}" x="${x+14}" y="${yy}">${esc(cut(t))}</text>`+(m.done?`<text class="sc${w===k?' win':''}" x="${x+BW-12}" y="${yy}">${k==='a'?m.sa:m.sb}</text>`:'')};
+      g+=`<g${pl?` class="play" data-ref="${it.ref.join(',')}" role="button" aria-label="Speel ${esc(nm(m.a))} tegen ${esc(nm(m.b))}"`:''}>`+
+        `<rect class="box" x="${x}" y="${y}" width="${BW}" height="${BH}" rx="10"/><line class="sep" x1="${x+8}" x2="${x+BW-8}" y1="${y+BH/2}" y2="${y+BH/2}"/>`+
+        row('a',y+22)+row('b',y+BH-8)+
+        (pl?`<rect class="tagr" x="${x+BW-50}" y="${y-9}" width="50" height="17" rx="8"/><text class="tagt" x="${x+BW-25}" y="${y+3}">SPEEL</text>`:'')+`</g>`;
+    });
+  });
+  // kampioen
+  const fx=cols.length*(BW+GX),fy=cy(cols.length-1,0),ch=champion();
+  g+=`<g><rect class="chb${ch!=null?' won':''}" x="${fx}" y="${fy-44}" width="${CW}" height="88" rx="12"/>
+    <path d="M${fx+CW/2-14} ${fy-34}h28v10a14 14 0 0 1-28 0zM${fx+CW/2-4} ${fy-12}h8v7h-8zM${fx+CW/2-10} ${fy-5}h20v4h-20z" fill="#fff" opacity=".95"/>
+    <text class="chs" x="${fx+CW/2}" y="${fy+14}">KAMPIOEN</text><text class="cht" x="${fx+CW/2}" y="${fy+35}">${esc(cut(ch!=null?S.players[ch]:'?'))}</text></g>`;
+  return `<div class="card brkcard"><h2>Toernooischema<small>${S.rounds?'tik op een oranje wedstrijd':'vult zich na de '+(S.mode==='ko'?'eerste ronde':S.groups.length===1?'poule':'groepsfase')}</small></h2>
+    <div class="brkwrap" id="brkwrap" data-col="${Math.max(0,scrollCol)}" data-step="${BW+GX}"><svg class="brk" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Toernooischema">${g}</svg></div></div>`;
+}
 function koRounds(){
   return S.rounds.map((R,r)=>{
     const free=R.filter(m=>m.b===-1).map(m=>esc(nm(m.a)));
@@ -454,29 +581,30 @@ function renderTour(){
     h+=`<div class="champ"><div>Winnaar van het toernooi</div><div class="num">${esc(S.players[champ])}</div><div class="sub">${esc(runnerUp(champ))}</div></div>`;
     if(!S.celebrated){S.celebrated=true;save();celebrate(champ)}
   }
-  else if(nx&&isFinal(nx.ref))h+=`<div class="potcard"><div class="pt">POT DER<br>POTTEN</div><div class="who">${esc(nm(nx.m.a))} – ${esc(nm(nx.m.b))}</div><button class="go" data-ref="${nx.ref.join(',')}">Naar het scorebord</button></div>`;
-  else if(nx)h+=`<div class="next"><div>${nx.m.dec?'Beslissingswedstrijd: gelijk aan kop':`Volgende wedstrijd · ${done} van ${tot} gespeeld`}</div><div class="who">${esc(nm(nx.m.a))} – ${esc(nm(nx.m.b))}</div><button class="go" data-ref="${nx.ref.join(',')}">Naar het scorebord</button></div>`;
+  else if(nx&&isFinal(nx.ref))h+=`<div class="potcard"><div class="pt">POT DER<br>POTTEN</div><div class="vsrow"><span>${esc(nm(nx.m.a))}</span><b>VS</b><span>${esc(nm(nx.m.b))}</span></div><button class="go" data-ref="${nx.ref.join(',')}">Naar het scorebord</button></div>`;
+  else if(nx)h+=`<div class="next"><div class="lbl2"><i></i>${nx.m.dec?'Beslissingswedstrijd':'Volgende wedstrijd · '+esc(roundLabel(nx.ref))}<small>${done} van ${tot} gespeeld</small></div><div class="vsrow"><span>${esc(nm(nx.m.a))}</span><b>VS</b><span>${esc(nm(nx.m.b))}</span></div><button class="go" data-ref="${nx.ref.join(',')}">Naar het scorebord</button></div>`;
   if(S.groups){
     const KQ=S.mode==='ko';
     const gDone=!S.matches.some(m=>!m.done),last=S.rounds?S.rounds.length:0;
     const steps=[KQ?'Eerste ronde':S.groups.length===1?'Poule':'Groepsfase',...(S.rounds?S.rounds.map((_,r)=>roundName(r,last)):[])];
     const curStep=champ!=null?steps.length-1:!gDone?0:S.rounds?1+S.rounds.findIndex(R=>R.some(m=>playable(m)||m.a==null||m.b==null)):0;
     h=`<div class="phase">${steps.map((t,k)=>`<span class="${k===curStep||(champ!=null&&k===steps.length-1)?'on':k<curStep||champ!=null?'ok':''}">${esc(t)}</span>`).join('')}</div>`+h;
-    const ko=S.rounds?`<div class="card">${koRounds()}</div>`:'';
+    const ko=S.rounds?bracketSVG()+`<details class="old"><summary>Alle knock-outwedstrijden</summary><div class="card">${koRounds()}</div></details>`:'';
     const groups=S.groups.map((ids,gi)=>`<div class="card grp round"><h2>${KQ?'Eerste ronde':S.groups.length===1?'Poule':'Groep '+GL(gi)}<small>${KQ?'top '+S.adv+' door':S.groups.length===1?'top 2 naar de Pot der Potten':(S.adv||2)===1?'winnaar door':'top 2 door'}</small></h2>
       <table><thead><tr><th>#</th><th>Speler</th><th>Gesp.</th><th>Saldo</th><th>Ptn</th></tr></thead><tbody>${groupTable(gi).map((r,k)=>`<tr class="${k<(S.adv||2)?'q':''}"><td>${k+1}</td><td>${esc(r.p)}</td><td>${r.g}</td><td>${r.d>0?'+':''}${r.d}</td><td class="ptn">${r.pt}</td></tr>`).join('')}</tbody></table>
       ${S.matches.map((m,i)=>m.g===gi?matchBtn(m,['rr',i]):'').join('')}</div>`).join('');
-    h+=S.rounds?ko+`<details class="old"><summary>${KQ?'Uitslagen eerste ronde':'Uitslagen groepsfase'}</summary>${groups}</details>`:groups+(KQ?`<p class="tip">Iedereen speelt eerst één wedstrijd${S.players.length%2?' (bij een oneven aantal speelt één speler er twee)':''}. De beste ${S.adv} op punten (winst 3, gelijk 1), daarna saldo en dan het onderlinge resultaat gaan door. Nummer 1 speelt tegen de laatste die doorgaat, zodat de twee besten elkaar pas in de Pot der Potten kunnen treffen.</p>`:``)+(KQ?'':`<p class="tip">${S.groups.length===1?'Na de laatste poulewedstrijd spelen de nummers 1 en 2 de Pot der Potten.':'Na de laatste groepswedstrijd wordt de knock-out vanzelf ingedeeld'}${S.groups.length===1?'':(S.adv||2)===1?': de groepswinnaars spelen de Pot der Potten.':': de winnaar van de ene groep speelt tegen de nummer 2 van een andere groep.'}</p>`);
+    h+=S.rounds?ko+`<details class="old"><summary>${KQ?'Uitslagen eerste ronde':'Uitslagen groepsfase'}</summary>${groups}</details>`:groups+bracketSVG()+(KQ?`<p class="tip">Iedereen speelt eerst één wedstrijd${S.players.length%2?' (bij een oneven aantal speelt één speler er twee)':''}. De beste ${S.adv} op punten (winst 3, gelijk 1), daarna saldo en dan het onderlinge resultaat gaan door. Nummer 1 speelt tegen de laatste die doorgaat, zodat de twee besten elkaar pas in de Pot der Potten kunnen treffen.</p>`:``)+(KQ?'':`<p class="tip">${S.groups.length===1?'Na de laatste poulewedstrijd spelen de nummers 1 en 2 de Pot der Potten.':'Na de laatste groepswedstrijd wordt de knock-out vanzelf ingedeeld'}${S.groups.length===1?'':(S.adv||2)===1?': de groepswinnaars spelen de Pot der Potten.':': de winnaar van de ene groep speelt tegen de nummer 2 van een andere groep.'}</p>`);
   }else if(S.mode==='rr'){
     h+=`<div class="card"><h2>Stand</h2><table><thead><tr><th>#</th><th>Speler</th><th>Gesp.</th><th>W</th><th>G</th><th>V</th><th>Saldo</th><th>Ptn</th></tr></thead><tbody>${standings().map((r,k)=>`<tr><td>${k+1}</td><td>${esc(r.p)}</td><td>${r.g}</td><td>${r.w}</td><td>${r.gl}</td><td>${r.v}</td><td>${r.d>0?'+':''}${r.d}</td><td class="ptn">${r.pt}</td></tr>`).join('')}</tbody></table><p class="tip">Winst 3 punten, gelijkspel 1, verlies 0. Bij gelijke punten beslist het saldo, dan het onderlinge resultaat, en anders een beslissingswedstrijd.</p></div>`;
     h+=`<div class="card round"><h2>Wedstrijden</h2>${S.matches.map((m,i)=>(m.dec?'<h3>Beslissingswedstrijd</h3>':'')+matchBtn(m,['rr',i])).join('')}</div>`;
   }else{
-    h+=`<div class="card">${koRounds()}</div>`;
+    h+=bracketSVG()+`<details class="old"><summary>Alle wedstrijden</summary><div class="card">${koRounds()}</div></details>`;
   }
   const fx=fastest();
   if(fx){const ph=h.indexOf('<div class="card');const card=`<div class="fastc"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 9v4l3 2M9 2h6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><div><b>Snelste potje: ${fmt(fx.m.dur)} min</b><span>${esc(nm(fx.m.a))} – ${esc(nm(fx.m.b))} · ${fx.m.sa}–${fx.m.sb}</span></div></div>`;h=ph<0?h+card:h.slice(0,ph)+card+h.slice(ph)}
   if(fresh)h+=`<button class="redraw" id="redraw">Opnieuw loten</button>`;
   $('app').innerHTML=h;
+  const bw=$('brkwrap');if(bw)bw.scrollLeft=Math.max(0,(+bw.dataset.col)*(+bw.dataset.step)-20);
   if(fresh)$('redraw').onclick=()=>ask('Opnieuw loten? De wedstrijden en de indeling worden opnieuw door elkaar gehusseld.',startNew);
   document.querySelectorAll('[data-ref]').forEach(b=>b.onclick=()=>openBoard(b.dataset.ref.split(',').map((v,k)=>k?+v:v)));
 }
@@ -489,7 +617,15 @@ function openBoard(ref){
   showBoard();
 }
 $('potGo').onclick=()=>{$('pot').hidden=true};
-function showBoard(){S.live=cur;save();$('board').hidden=false;document.body.style.overflow='hidden';drawBoard();awake()}
+function showBoard(){S.live=cur;save();$('board').hidden=false;document.body.style.overflow='hidden';drawBoard();awake();clearInterval(clk);clk=setInterval(tick,500)}
+let clk=null;
+function tick(){if(!cur)return;$('bClock').textContent=fmt(cur.t0?(cur.t1||Date.now())-cur.t0:0)}
+function roundLabel(ref){
+  if(ref[0]==='ko')return roundName(ref[1],S.rounds.length);
+  const m=getM(ref);if(m.dec)return 'Beslissingswedstrijd';
+  if(!S.groups)return 'Competitie';
+  return S.mode==='ko'?'Eerste ronde':S.groups.length===1?'Poule':'Groep '+GL(m.g);
+}
 // scherm aan houden tijdens een wedstrijd (waar de iPhone dat toestaat)
 let lock=null;
 async function awake(){try{if(navigator.wakeLock&&!lock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>{lock=null})}}catch(e){}}
@@ -499,11 +635,22 @@ function drawBoard(){
   const side=k=>{const isA=k==='a',p=isA?c.sa:c.sb,w=won&&p>(isA?c.sb:c.sa);
     return `<button class="half${w?' won':''}${draw?' draw':''}" data-k="${k}" aria-label="Punt voor ${esc(nm(c[k]))}">
       <span class="srv" ${(!over&&srv===(isA?0:1))?'':'hidden'}><span class="ball" style="width:16px;height:16px"></span>Serveert</span>
-      <span class="nm">${esc(nm(c[k]))}</span><span class="pt num">${p}</span>${w?'<span class="nm">Wint!</span>':''}</button>`};
+      <span class="nm">${esc(nm(c[k]))}</span><span class="pt num">${p}</span>${w?'<span class="wn">Wint</span>':''}</button>`};
   const order=c.swap?['b','a']:['a','b'];
   $('halves').innerHTML=order.map(side).join('');
+  // tv-melding onderin beeld (lower third)
   const deuce=c.sa>=10&&c.sb>=10&&!over;
-  $('bInfo').textContent=isFinal(c.ref)&&!over&&!(c.sa>=10&&c.sb>=10)?'Pot der Potten':draw?'15–15: gelijkspel':won?'Wedstrijd voorbij':(c.mw&&c.sa===15&&c.sb===15)?'15–15: beslissend punt':deuce?'Verlenging: 2 punten verschil, om en om serveren':'Tik op een helft voor een punt';
+  const gp=['a','b'].find(k=>!over&&isWon(k==='a'?c.sa+1:c.sa,k==='b'?c.sb+1:c.sb,c.mw));
+  let msg='',cls='';
+  if(won){msg=nm(c.sa>c.sb?c.a:c.b)+' wint '+Math.max(c.sa,c.sb)+'–'+Math.min(c.sa,c.sb);cls='hot'}
+  else if(draw){msg='Gelijkspel 15–15';cls='hot'}
+  else if(c.mw&&c.sa===15&&c.sb===15){msg='15–15 · beslissend punt';cls='hot'}
+  else if(gp){msg=(isFinal(c.ref)?'Matchpoint Pot der Potten · ':'Game point · ')+nm(c[gp]);cls='hot'}
+  else if(!c.mw&&c.sa===14&&c.sb===14){msg='Bij 15–15 is het gelijkspel'}
+  else if(deuce){msg='Verlenging · 2 punten verschil'}
+  else if(!c.sa&&!c.sb){msg='Tik op een helft voor een punt';cls='calm'}
+  const lt=$('lt');if(msg!==$('bInfo').textContent||lt.hidden!==!msg){$('bInfo').textContent=msg;lt.className='lt '+cls;lt.hidden=!msg;void lt.offsetWidth;lt.classList.add('in')}
+  $('bRound').textContent=roundLabel(c.ref);tick();
   $('bSave').hidden=!over;$('bSave').textContent=draw?'Gelijkspel opslaan':'Uitslag opslaan';
   $('halves').querySelectorAll('.half').forEach(h=>h.onclick=()=>{
     if(isOver(c.sa,c.sb,c.mw))return;
@@ -512,7 +659,7 @@ function drawBoard(){
     drawBoard();const el=$('halves').querySelector(`[data-k="${h.dataset.k}"]`);el.classList.add('bump');setTimeout(()=>el.classList.remove('bump'),130);
   });
 }
-function closeBoard(){$('board').hidden=true;document.body.style.overflow='';cur=null;delete S.live;save();try{lock&&lock.release()}catch(e){}}
+function closeBoard(){clearInterval(clk);$('board').hidden=true;document.body.style.overflow='';cur=null;delete S.live;save();try{lock&&lock.release()}catch(e){}}
 $('bUndo').onclick=()=>{if(cur.hist.length){[cur.sa,cur.sb]=cur.hist.pop();if(!isOver(cur.sa,cur.sb,cur.mw))delete cur.t1;if(!cur.sa&&!cur.sb)delete cur.t0;drawBoard()}};
 $('bClear').onclick=()=>{cur.hist.push([cur.sa,cur.sb]);cur.sa=cur.sb=0;delete cur.t0;delete cur.t1;drawBoard()};
 $('bSwap').onclick=()=>{cur.swap=!cur.swap;drawBoard()};
@@ -570,7 +717,7 @@ $('celView').onclick=()=>{$('cel').hidden=true};
 $('celNew').onclick=()=>{$('cel').hidden=true;S={phase:'setup',n:S.n,mode:S.mode,names:S.names};save();render();window.scrollTo(0,0)};
 
 /* ---------- automatisch bijwerken: bij openen kijken of er een nieuwere versie online staat ---------- */
-const VERSION='2026-12-11b';
+const VERSION='2026-12-15a';
 async function checkUpdate(){
   try{
     const t=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'');
